@@ -59,7 +59,7 @@ Target address: app.tremblybaldresorts.com
 - Payments, contracts and e-sign stay in CreaitOS. The portal points to the signed agreement for
   cancellation terms.
 - The Profitability Simulator still uses the earlier room-type tiers and a 28 guest cap.
-- Browser-tested on a local copy of the database (Dec 22, 2026): every role, 19 flows, desktop and
+- Browser-tested on a local copy of the database (Dec 22, 2026): every role, 24 checks, desktop and
   phone. Not yet tested on the live project: real confirmation and password emails, and photo and
   document uploads.
 
