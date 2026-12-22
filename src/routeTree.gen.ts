@@ -16,14 +16,18 @@ import { Route as AvatarRouteImport } from './routes/avatar'
 import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as BuildRouteImport } from './routes/build'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as CohostsRouteImport } from './routes/cohosts'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as GuestsRouteImport } from './routes/guests'
 import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as MarketingRouteImport } from './routes/marketing'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MockRouteImport } from './routes/mock'
+import { Route as RequestsRouteImport } from './routes/requests'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SimulatorRouteImport } from './routes/simulator'
+import { Route as VendorsRouteImport } from './routes/vendors'
+import { Route as ApplyKindRouteImport } from './routes/apply.$kind'
 import { Route as MockIndexRouteImport } from './routes/mock.index'
 import { Route as MockAdminRouteImport } from './routes/mock.admin'
 import { Route as MockBudgetRouteImport } from './routes/mock.budget'
@@ -72,6 +76,11 @@ const CalendarRoute = CalendarRouteImport.update({
   path: '/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CohostsRoute = CohostsRouteImport.update({
+  id: '/cohosts',
+  path: '/cohosts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DesignRoute = DesignRouteImport.update({
   id: '/design',
   path: '/design',
@@ -102,6 +111,11 @@ const MockRoute = MockRouteImport.update({
   path: '/mock',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RequestsRoute = RequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
@@ -110,6 +124,16 @@ const ResourcesRoute = ResourcesRouteImport.update({
 const SimulatorRoute = SimulatorRouteImport.update({
   id: '/simulator',
   path: '/simulator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VendorsRoute = VendorsRouteImport.update({
+  id: '/vendors',
+  path: '/vendors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplyKindRoute = ApplyKindRouteImport.update({
+  id: '/apply/$kind',
+  path: '/apply/$kind',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MockIndexRoute = MockIndexRouteImport.update({
@@ -181,14 +205,18 @@ export interface FileRoutesByFullPath {
   '/budget': typeof BudgetRoute
   '/build': typeof BuildRoute
   '/calendar': typeof CalendarRoute
+  '/cohosts': typeof CohostsRoute
   '/design': typeof DesignRoute
   '/guests': typeof GuestsRoute
   '/journey': typeof JourneyRoute
   '/marketing': typeof MarketingRoute
   '/messages': typeof MessagesRoute
   '/mock': typeof MockRouteWithChildren
+  '/requests': typeof RequestsRoute
   '/resources': typeof ResourcesRoute
   '/simulator': typeof SimulatorRoute
+  '/vendors': typeof VendorsRoute
+  '/apply/$kind': typeof ApplyKindRoute
   '/mock/admin': typeof MockAdminRoute
   '/mock/budget': typeof MockBudgetRoute
   '/mock/calendar': typeof MockCalendarRoute
@@ -210,13 +238,17 @@ export interface FileRoutesByTo {
   '/budget': typeof BudgetRoute
   '/build': typeof BuildRoute
   '/calendar': typeof CalendarRoute
+  '/cohosts': typeof CohostsRoute
   '/design': typeof DesignRoute
   '/guests': typeof GuestsRoute
   '/journey': typeof JourneyRoute
   '/marketing': typeof MarketingRoute
   '/messages': typeof MessagesRoute
+  '/requests': typeof RequestsRoute
   '/resources': typeof ResourcesRoute
   '/simulator': typeof SimulatorRoute
+  '/vendors': typeof VendorsRoute
+  '/apply/$kind': typeof ApplyKindRoute
   '/mock/admin': typeof MockAdminRoute
   '/mock/budget': typeof MockBudgetRoute
   '/mock/calendar': typeof MockCalendarRoute
@@ -239,14 +271,18 @@ export interface FileRoutesById {
   '/budget': typeof BudgetRoute
   '/build': typeof BuildRoute
   '/calendar': typeof CalendarRoute
+  '/cohosts': typeof CohostsRoute
   '/design': typeof DesignRoute
   '/guests': typeof GuestsRoute
   '/journey': typeof JourneyRoute
   '/marketing': typeof MarketingRoute
   '/messages': typeof MessagesRoute
   '/mock': typeof MockRouteWithChildren
+  '/requests': typeof RequestsRoute
   '/resources': typeof ResourcesRoute
   '/simulator': typeof SimulatorRoute
+  '/vendors': typeof VendorsRoute
+  '/apply/$kind': typeof ApplyKindRoute
   '/mock/admin': typeof MockAdminRoute
   '/mock/budget': typeof MockBudgetRoute
   '/mock/calendar': typeof MockCalendarRoute
@@ -270,14 +306,18 @@ export interface FileRouteTypes {
     | '/budget'
     | '/build'
     | '/calendar'
+    | '/cohosts'
     | '/design'
     | '/guests'
     | '/journey'
     | '/marketing'
     | '/messages'
     | '/mock'
+    | '/requests'
     | '/resources'
     | '/simulator'
+    | '/vendors'
+    | '/apply/$kind'
     | '/mock/admin'
     | '/mock/budget'
     | '/mock/calendar'
@@ -299,13 +339,17 @@ export interface FileRouteTypes {
     | '/budget'
     | '/build'
     | '/calendar'
+    | '/cohosts'
     | '/design'
     | '/guests'
     | '/journey'
     | '/marketing'
     | '/messages'
+    | '/requests'
     | '/resources'
     | '/simulator'
+    | '/vendors'
+    | '/apply/$kind'
     | '/mock/admin'
     | '/mock/budget'
     | '/mock/calendar'
@@ -327,14 +371,18 @@ export interface FileRouteTypes {
     | '/budget'
     | '/build'
     | '/calendar'
+    | '/cohosts'
     | '/design'
     | '/guests'
     | '/journey'
     | '/marketing'
     | '/messages'
     | '/mock'
+    | '/requests'
     | '/resources'
     | '/simulator'
+    | '/vendors'
+    | '/apply/$kind'
     | '/mock/admin'
     | '/mock/budget'
     | '/mock/calendar'
@@ -357,14 +405,18 @@ export interface RootRouteChildren {
   BudgetRoute: typeof BudgetRoute
   BuildRoute: typeof BuildRoute
   CalendarRoute: typeof CalendarRoute
+  CohostsRoute: typeof CohostsRoute
   DesignRoute: typeof DesignRoute
   GuestsRoute: typeof GuestsRoute
   JourneyRoute: typeof JourneyRoute
   MarketingRoute: typeof MarketingRoute
   MessagesRoute: typeof MessagesRoute
   MockRoute: typeof MockRouteWithChildren
+  RequestsRoute: typeof RequestsRoute
   ResourcesRoute: typeof ResourcesRoute
   SimulatorRoute: typeof SimulatorRoute
+  VendorsRoute: typeof VendorsRoute
+  ApplyKindRoute: typeof ApplyKindRoute
   RegisterTokenRoute: typeof RegisterTokenRoute
 }
 
@@ -419,6 +471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cohosts': {
+      id: '/cohosts'
+      path: '/cohosts'
+      fullPath: '/cohosts'
+      preLoaderRoute: typeof CohostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/design': {
       id: '/design'
       path: '/design'
@@ -461,6 +520,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/requests': {
+      id: '/requests'
+      path: '/requests'
+      fullPath: '/requests'
+      preLoaderRoute: typeof RequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/resources': {
       id: '/resources'
       path: '/resources'
@@ -473,6 +539,20 @@ declare module '@tanstack/react-router' {
       path: '/simulator'
       fullPath: '/simulator'
       preLoaderRoute: typeof SimulatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vendors': {
+      id: '/vendors'
+      path: '/vendors'
+      fullPath: '/vendors'
+      preLoaderRoute: typeof VendorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apply/$kind': {
+      id: '/apply/$kind'
+      path: '/apply/$kind'
+      fullPath: '/apply/$kind'
+      preLoaderRoute: typeof ApplyKindRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mock/': {
@@ -600,14 +680,18 @@ const rootRouteChildren: RootRouteChildren = {
   BudgetRoute: BudgetRoute,
   BuildRoute: BuildRoute,
   CalendarRoute: CalendarRoute,
+  CohostsRoute: CohostsRoute,
   DesignRoute: DesignRoute,
   GuestsRoute: GuestsRoute,
   JourneyRoute: JourneyRoute,
   MarketingRoute: MarketingRoute,
   MessagesRoute: MessagesRoute,
   MockRoute: MockRouteWithChildren,
+  RequestsRoute: RequestsRoute,
   ResourcesRoute: ResourcesRoute,
   SimulatorRoute: SimulatorRoute,
+  VendorsRoute: VendorsRoute,
+  ApplyKindRoute: ApplyKindRoute,
   RegisterTokenRoute: RegisterTokenRoute,
 }
 export const routeTree = rootRouteImport
