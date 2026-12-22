@@ -24,7 +24,7 @@ function AccountPage() {
     queryKey: key,
     enabled: !!user,
     queryFn: async () =>
-      (await must<Profile[]>(db.from("profiles").select("*").eq("user_id", user!.id)))[0] ?? null,
+      (await must<Profile[]>(db.from("portal_profiles").select("*").eq("user_id", user!.id)))[0] ?? null,
   });
   const [form, setForm] = useState({ full_name: "", phone: "", business_name: "" });
   const [password, setPassword] = useState("");
@@ -43,7 +43,7 @@ function AccountPage() {
     setBusy(true);
     try {
       await must(
-        db.from("profiles")
+        db.from("portal_profiles")
           .upsert({ user_id: user.id, email: user.email, full_name: form.full_name.trim() || null, phone: form.phone.trim() || null, business_name: form.business_name.trim() || null })
           .select("user_id"),
       );

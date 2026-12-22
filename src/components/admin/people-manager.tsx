@@ -53,7 +53,7 @@ export function PeopleManager() {
     queryFn: async () => {
       const [roles, profiles] = await Promise.all([
         must<{ user_id: string; role: AppRole }[]>(db.from("user_roles").select("user_id, role")),
-        must<Profile[]>(db.from("profiles").select("*")),
+        must<Profile[]>(db.from("portal_profiles").select("*")),
       ]);
       const byUser = new Map<string, AppRole[]>();
       for (const r of roles) byUser.set(r.user_id, [...(byUser.get(r.user_id) ?? []), r.role]);

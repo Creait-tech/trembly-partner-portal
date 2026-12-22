@@ -111,7 +111,7 @@ function ReviewDialog({ app, onClose }: { app: PartnerApplication; onClose: () =
   });
   const { data: owner } = useQuery({
     queryKey: ["admin-app-owner", app.user_id],
-    queryFn: async () => (await must<Profile[]>(db.from("profiles").select("*").eq("user_id", app.user_id)))[0] ?? null,
+    queryFn: async () => (await must<Profile[]>(db.from("portal_profiles").select("*").eq("user_id", app.user_id)))[0] ?? null,
   });
 
   const review = useMutation({

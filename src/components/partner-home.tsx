@@ -63,7 +63,7 @@ export function PartnerHome() {
     queryKey: ["my-open-turnovers", user?.id],
     enabled: !!user && isCleaner,
     queryFn: async () => {
-      const { count, error } = await db.from("turnovers").select("id", { count: "exact", head: true }).neq("status", "done");
+      const { count, error } = await db.from("portal_turnovers").select("id", { count: "exact", head: true }).neq("status", "done");
       if (error) throw new Error(error.message);
       return count ?? 0;
     },

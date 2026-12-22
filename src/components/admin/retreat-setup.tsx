@@ -139,7 +139,7 @@ function Hosts({ event }: { event: EventRow }) {
       );
       if (rows.length === 0) return [];
       const profiles = await must<{ user_id: string; full_name: string | null; email: string | null }[]>(
-        db.from("profiles").select("user_id, full_name, email").in("user_id", rows.map((r) => r.user_id)),
+        db.from("portal_profiles").select("user_id, full_name, email").in("user_id", rows.map((r) => r.user_id)),
       );
       return rows.map((r) => ({ ...r, profile: profiles.find((p) => p.user_id === r.user_id) ?? null }));
     },

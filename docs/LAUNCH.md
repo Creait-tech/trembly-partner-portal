@@ -17,6 +17,7 @@ Target address: app.tremblybaldresorts.com
 
 ## Before the first real person signs in
 
+0. **Shared project.** The portal lives beside the retired command center tables, so its own tables that would clash are named `portal_profiles`, `portal_cabins`, `portal_turnovers` and `portal_messages`. Close sign-up access to the old tables before anyone new signs in.
 1. **Database.** Apply every file in `supabase/migrations` in order to a fresh Supabase project
    (AI Studio "Cloud" is Supabase). The storage migration creates two buckets:
    `partner-media` (public photos) and `partner-files` (private documents).

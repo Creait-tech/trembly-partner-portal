@@ -38,7 +38,7 @@ export function MessageThread({
     queryKey: key,
     enabled: !!id,
     queryFn: () =>
-      must<Message[]>(db.from("messages").select("*").eq(column, id).order("created_at")),
+      must<Message[]>(db.from("portal_messages").select("*").eq(column, id).order("created_at")),
     refetchInterval: 20_000,
   });
 
@@ -50,7 +50,7 @@ export function MessageThread({
     mutationFn: async () => {
       await must(
         db
-          .from("messages")
+          .from("portal_messages")
           .insert({ [column]: id, body: body.trim(), sender_name: fullName })
           .select("id"),
       );

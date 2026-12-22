@@ -120,7 +120,7 @@ select pg_temp.ok((select count(*) from public.partner_directory('vendor')) = 0,
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
 select (public.send_partner_request(:'app', 'inquiry', 'Catering for April', 'Can you cater 20 guests?', '{"guests":20}', '10000000-0000-0000-0000-000000000001')).id as req \gset
 select pg_temp.ok((select shared_contact is null from public.partner_requests), 'no contact details before acceptance');
-select pg_temp.denied(format($$insert into public.messages (request_id, body) values (%L, 'hi')$$, :'req'), 'messaging before acceptance');
+select pg_temp.denied(format($$insert into public.portal_messages (request_id, body) values (%L, 'hi')$$, :'req'), 'messaging before acceptance');
 select pg_temp.denied($$select public.send_partner_request((select id from public.partner_applications limit 1), 'inquiry', 's', 'm', '{}', '10000000-0000-0000-0000-000000000002')$$, 'attaching someone else''s retreat');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
 select pg_temp.ok((select count(*) from public.partner_requests) = 0, 'other hosts cannot see the request');
@@ -128,13 +128,13 @@ select pg_temp.denied(format($$select public.respond_partner_request(%L, true)$$
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
 select pg_temp.ok((public.respond_partner_request(:'req', true)).status = 'accepted', 'vendor accepts');
 select pg_temp.ok((select shared_contact->'partner'->>'email' from public.partner_requests) = 'private@vera.test', 'contact shared after acceptance');
-insert into public.messages (request_id, body) values (:'req', 'Happy to help');
+insert into public.portal_messages (request_id, body) values (:'req', 'Happy to help');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
-select pg_temp.ok((select count(*) from public.messages) = 1, 'host reads the vendor message');
-insert into public.messages (event_id, body) values ('10000000-0000-0000-0000-000000000001', 'Question for the team');
+select pg_temp.ok((select count(*) from public.portal_messages) = 1, 'host reads the vendor message');
+insert into public.portal_messages (event_id, body) values ('10000000-0000-0000-0000-000000000001', 'Question for the team');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
-select pg_temp.ok((select count(*) from public.messages) = 0, 'other hosts read no messages');
-select pg_temp.denied($$insert into public.messages (event_id, body) values ('10000000-0000-0000-0000-000000000001', 'x')$$, 'posting in another retreat''s thread');
+select pg_temp.ok((select count(*) from public.portal_messages) = 0, 'other hosts read no messages');
+select pg_temp.denied($$insert into public.portal_messages (event_id, body) values ('10000000-0000-0000-0000-000000000001', 'x')$$, 'posting in another retreat''s thread');
 
 -- 7. Suspension removes access
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
@@ -146,18 +146,18 @@ select pg_temp.ok(not public.has_role(auth.uid(), 'vendor'), 'suspended vendor l
 
 -- 8. Cleaning
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
-insert into public.turnovers (cabin_id, service_date, assigned_to)
-  select id, '2027-04-12', '00000000-0000-0000-0000-0000000000e1' from public.cabins where name = 'Red Top';
-insert into public.turnovers (cabin_id, service_date) select id, '2027-04-12' from public.cabins where name = 'Amos';
-select pg_temp.ok((select jsonb_array_length(checklist) from public.turnovers limit 1) = 10, 'new job gets the checklist');
+insert into public.portal_turnovers (cabin_id, service_date, assigned_to)
+  select id, '2027-04-12', '00000000-0000-0000-0000-0000000000e1' from public.portal_cabins where name = 'Red Top';
+insert into public.portal_turnovers (cabin_id, service_date) select id, '2027-04-12' from public.portal_cabins where name = 'Amos';
+select pg_temp.ok((select jsonb_array_length(checklist) from public.portal_turnovers limit 1) = 10, 'new job gets the checklist');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000e2');
-select pg_temp.ok((select count(*) from public.turnovers) = 1, 'cleaner sees open jobs but not another cleaner''s');
-update public.turnovers set assigned_to = auth.uid(), status = 'in_progress' where assigned_to is null;
-select pg_temp.ok((select count(*) from public.turnovers where assigned_to = auth.uid()) = 1, 'cleaner takes an open job');
-select pg_temp.denied($$insert into public.turnovers (cabin_id, service_date) select id, '2027-05-01' from public.cabins limit 1$$, 'cleaner creating jobs');
+select pg_temp.ok((select count(*) from public.portal_turnovers) = 1, 'cleaner sees open jobs but not another cleaner''s');
+update public.portal_turnovers set assigned_to = auth.uid(), status = 'in_progress' where assigned_to is null;
+select pg_temp.ok((select count(*) from public.portal_turnovers where assigned_to = auth.uid()) = 1, 'cleaner takes an open job');
+select pg_temp.denied($$insert into public.portal_turnovers (cabin_id, service_date) select id, '2027-05-01' from public.portal_cabins limit 1$$, 'cleaner creating jobs');
 select pg_temp.denied($$select * from public.guests$$, 'cleaner reading guests');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
-select pg_temp.ok((select count(*) from public.turnovers) = 0, 'hosts do not see cleaning jobs');
+select pg_temp.ok((select count(*) from public.portal_turnovers) = 0, 'hosts do not see cleaning jobs');
 
 -- 9. Payment milestones are read-only for hosts
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');

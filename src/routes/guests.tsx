@@ -90,7 +90,7 @@ function GuestsPage() {
   const { data: cabins = [] } = useQuery({
     queryKey: ["cabins"],
     queryFn: () =>
-      must<Cabin[]>(db.from("cabins").select("*").eq("active", true).order("sort_order")),
+      must<Cabin[]>(db.from("portal_cabins").select("*").eq("active", true).order("sort_order")),
     staleTime: 5 * 60_000,
   });
   const { data: roomTypes = [] } = useQuery(accommodationCategoriesQuery);

@@ -50,13 +50,13 @@ function CleaningPage() {
     queryKey: key,
     queryFn: () =>
       must<Turnover[]>(
-        db.from("turnovers").select("*, cabin:cabins(name)").order("service_date").order("created_at"),
+        db.from("portal_turnovers").select("*, cabin:portal_cabins(name)").order("service_date").order("created_at"),
       ),
     refetchInterval: 60_000,
   });
   const { data: cabins = [] } = useQuery({
     queryKey: ["cabins"],
-    queryFn: () => must<Cabin[]>(db.from("cabins").select("*").eq("active", true).order("sort_order")),
+    queryFn: () => must<Cabin[]>(db.from("portal_cabins").select("*").eq("active", true).order("sort_order")),
     staleTime: 5 * 60_000,
   });
   const { data: crew = [] } = useQuery({
@@ -68,7 +68,7 @@ function CleaningPage() {
       );
       const ids = [...new Set(roles.map((r) => r.user_id))];
       if (ids.length === 0) return [] as Profile[];
-      return must<Profile[]>(db.from("profiles").select("*").in("user_id", ids));
+      return must<Profile[]>(db.from("portal_profiles").select("*").in("user_id", ids));
     },
   });
 
@@ -77,7 +77,7 @@ function CleaningPage() {
 
   const patch = useMutation({
     mutationFn: async ({ id, fields }: { id: string; fields: Partial<Turnover> }) => {
-      await must(db.from("turnovers").update(fields).eq("id", id).select("id"));
+      await must(db.from("portal_turnovers").update(fields).eq("id", id).select("id"));
     },
     onMutate: async ({ id, fields }) => {
       await qc.cancelQueries({ queryKey: key });
@@ -88,7 +88,7 @@ function CleaningPage() {
   });
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      await must(db.from("turnovers").delete().eq("id", id).select("id"));
+      await must(db.from("portal_turnovers").delete().eq("id", id).select("id"));
     },
     onSuccess: () => void refresh(),
     onError,
@@ -233,7 +233,7 @@ function NewTurnover({ cabins, crew, onCreated }: { cabins: Cabin[]; crew: Profi
   const create = useMutation({
     mutationFn: async () => {
       await must(
-        db.from("turnovers").insert(
+        db.from("portal_turnovers").insert(
           picked.map((cabin_id) => ({
             cabin_id,
             service_date: date,
@@ -370,7 +370,7 @@ function OpenReports() {
     queryKey: key,
     queryFn: () =>
       must<CleaningReport[]>(
-        db.from("cleaning_reports").select("*, cabin:cabins(name)").eq("status", "open").order("created_at", { ascending: false }),
+        db.from("cleaning_reports").select("*, cabin:portal_cabins(name)").eq("status", "open").order("created_at", { ascending: false }),
       ),
     refetchInterval: 60_000,
   });

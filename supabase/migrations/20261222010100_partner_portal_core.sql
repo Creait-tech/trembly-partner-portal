@@ -39,22 +39,22 @@ create policy "Staff read all roles" on public.user_roles
   for select to authenticated using (public.is_staff(auth.uid()));
 
 -- ---------- 2. Profiles ----------
-create table if not exists public.profiles (
+create table if not exists public.portal_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   full_name text, email text, phone text, business_name text,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
-alter table public.profiles enable row level security;
-create policy "Read own profile or staff" on public.profiles for select to authenticated
+alter table public.portal_profiles enable row level security;
+create policy "Read own profile or staff" on public.portal_profiles for select to authenticated
   using (auth.uid() = user_id or public.is_staff(auth.uid()));
-create policy "Insert own profile" on public.profiles for insert to authenticated
+create policy "Insert own profile" on public.portal_profiles for insert to authenticated
   with check (auth.uid() = user_id);
-create policy "Update own profile" on public.profiles for update to authenticated
+create policy "Update own profile" on public.portal_profiles for update to authenticated
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
-grant select, insert, update on public.profiles to authenticated;
-grant all on public.profiles to service_role;
-drop trigger if exists trg_profiles_updated on public.profiles;
-create trigger trg_profiles_updated before update on public.profiles
+grant select, insert, update on public.portal_profiles to authenticated;
+grant all on public.portal_profiles to service_role;
+drop trigger if exists trg_profiles_updated on public.portal_profiles;
+create trigger trg_profiles_updated before update on public.portal_profiles
   for each row execute function public.set_updated_at();
 
 -- ---------- 3. Invites (the one way a role or an event is handed to a person) ----------
@@ -97,7 +97,7 @@ begin
     from auth.users u where u.id = _uid and u.email_confirmed_at is not null;
   if _email is null then return 0; end if;
 
-  insert into public.profiles (user_id, email, full_name) values (_uid, _email, _name)
+  insert into public.portal_profiles (user_id, email, full_name) values (_uid, _email, _name)
   on conflict (user_id) do update set email = excluded.email;
 
   for r in select * from public.invites i
@@ -437,7 +437,7 @@ begin
     raise exception 'You have sent a lot of requests today. Try again tomorrow.';
   end if;
   select coalesce(nullif(p.business_name,''), nullif(p.full_name,''), 'A Trembly Bald host')
-    into _name from public.profiles p where p.user_id = _uid;
+    into _name from public.portal_profiles p where p.user_id = _uid;
   insert into public.partner_requests (application_id, from_user, to_user, from_name, to_name,
       kind, event_id, subject, message, details)
   values (_application_id, _uid, _app.user_id, coalesce(_name, 'A Trembly Bald host'),
@@ -470,8 +470,8 @@ begin
       'requester', jsonb_build_object('name', _row.from_name, 'email', pf.email, 'phone', pf.phone))
     into _contact
     from public.partner_applications a
-    left join public.profiles pt on pt.user_id = a.user_id
-    left join public.profiles pf on pf.user_id = _row.from_user
+    left join public.portal_profiles pt on pt.user_id = a.user_id
+    left join public.portal_profiles pf on pf.user_id = _row.from_user
     where a.id = _row.application_id;
   end if;
   update public.partner_requests set
@@ -500,7 +500,7 @@ revoke all on function public.withdraw_partner_request(uuid) from public, anon;
 grant execute on function public.withdraw_partner_request(uuid) to authenticated;
 
 -- Messages belong either to a retreat (host <-> Trembly Bald team) or to an accepted request.
-create table if not exists public.messages (
+create table if not exists public.portal_messages (
   id uuid primary key default gen_random_uuid(),
   event_id uuid references public.retreat_events(id) on delete cascade,
   request_id uuid references public.partner_requests(id) on delete cascade,
@@ -510,9 +510,9 @@ create table if not exists public.messages (
   created_at timestamptz not null default now(),
   check ((event_id is not null)::int + (request_id is not null)::int = 1)
 );
-create index if not exists messages_event_idx on public.messages (event_id, created_at);
-create index if not exists messages_request_idx on public.messages (request_id, created_at);
-alter table public.messages enable row level security;
+create index if not exists messages_event_idx on public.portal_messages (event_id, created_at);
+create index if not exists messages_request_idx on public.portal_messages (request_id, created_at);
+alter table public.portal_messages enable row level security;
 
 create or replace function public.can_use_thread(_event uuid, _request uuid, _uid uuid)
 returns boolean language sql stable security definer set search_path = public as $$
@@ -523,30 +523,30 @@ returns boolean language sql stable security definer set search_path = public as
       where r.id = _request and r.status = 'accepted' and _uid in (r.from_user, r.to_user))
     else false end;
 $$;
-create policy "Thread members read messages" on public.messages for select to authenticated
+create policy "Thread members read messages" on public.portal_messages for select to authenticated
   using (public.can_use_thread(event_id, request_id, auth.uid())
          or (request_id is not null and public.is_staff(auth.uid())));
-create policy "Thread members send messages" on public.messages for insert to authenticated
+create policy "Thread members send messages" on public.portal_messages for insert to authenticated
   with check (sender = auth.uid() and public.can_use_thread(event_id, request_id, auth.uid()));
-grant select, insert on public.messages to authenticated;
-grant all on public.messages to service_role;
+grant select, insert on public.portal_messages to authenticated;
+grant all on public.portal_messages to service_role;
 
 -- ---------- 7. Cabins (simple inventory for rooming and cleaning) ----------
-create table if not exists public.cabins (
+create table if not exists public.portal_cabins (
   id uuid primary key default gen_random_uuid(),
   number integer, name text not null unique,
   bedrooms integer not null default 1, beds integer not null default 1,
   max_guests integer not null default 2, sleeps_guests boolean not null default true,
   notes text, active boolean not null default true, sort_order integer not null default 0
 );
-alter table public.cabins enable row level security;
-create policy "Signed-in read cabins" on public.cabins for select to authenticated using (true);
-create policy "Staff manage cabins" on public.cabins for all to authenticated
+alter table public.portal_cabins enable row level security;
+create policy "Signed-in read cabins" on public.portal_cabins for select to authenticated using (true);
+create policy "Staff manage cabins" on public.portal_cabins for all to authenticated
   using (public.is_staff(auth.uid())) with check (public.is_staff(auth.uid()));
-grant select, insert, update, delete on public.cabins to authenticated;
-grant all on public.cabins to service_role;
+grant select, insert, update, delete on public.portal_cabins to authenticated;
+grant all on public.portal_cabins to service_role;
 -- Same inventory the website and the profit calculator use: 22 bedrooms, 31 beds, 62 max.
-insert into public.cabins (number, name, bedrooms, beds, max_guests, sleeps_guests, sort_order) values
+insert into public.portal_cabins (number, name, bedrooms, beds, max_guests, sleeps_guests, sort_order) values
   (1,  'Red Top',          1, 1, 2,  true, 1),
   (3,  'Curahee',          2, 3, 6,  true, 2),
   (4,  'Stagecoach Inn',   3, 4, 8,  true, 3),
@@ -580,7 +580,7 @@ create table if not exists public.guests (
   dietary text, allergies text, accessibility text, roommate_request text,
   emergency_contact_name text, emergency_contact_phone text, arrival_notes text,
   accommodation_category_id uuid references public.accommodation_categories(id) on delete set null,
-  cabin_id uuid references public.cabins(id) on delete set null,
+  cabin_id uuid references public.portal_cabins(id) on delete set null,
   room_label text,
   waiver_signed boolean not null default false,
   payment_status text not null default 'unpaid' check (payment_status in ('unpaid','deposit','paid','comped','refunded')),
@@ -731,9 +731,9 @@ select v.label, v.sort from (values
 ) as v(label, sort)
 where not exists (select 1 from public.cleaning_checklist_items);
 
-create table if not exists public.turnovers (
+create table if not exists public.portal_turnovers (
   id uuid primary key default gen_random_uuid(),
-  cabin_id uuid not null references public.cabins(id) on delete cascade,
+  cabin_id uuid not null references public.portal_cabins(id) on delete cascade,
   service_date date not null, ready_by time,
   event_id uuid references public.retreat_events(id) on delete set null,
   assigned_to uuid references auth.users(id) on delete set null,
@@ -743,24 +743,24 @@ create table if not exists public.turnovers (
   completed_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
-create index if not exists turnovers_date_idx on public.turnovers (service_date);
-alter table public.turnovers enable row level security;
+create index if not exists turnovers_date_idx on public.portal_turnovers (service_date);
+alter table public.portal_turnovers enable row level security;
 
 create or replace function public.is_cleaning_crew(_uid uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.user_roles ur where ur.user_id = _uid
                  and ur.role in ('cleaner','property_ops'));
 $$;
-create policy "Staff manage turnovers" on public.turnovers for all to authenticated
+create policy "Staff manage turnovers" on public.portal_turnovers for all to authenticated
   using (public.is_staff(auth.uid())) with check (public.is_staff(auth.uid()));
 -- Crew see jobs given to them and open jobs nobody has taken yet.
-create policy "Crew read turnovers" on public.turnovers for select to authenticated
+create policy "Crew read turnovers" on public.portal_turnovers for select to authenticated
   using (public.is_cleaning_crew(auth.uid()) and (assigned_to = auth.uid() or assigned_to is null));
-create policy "Crew update own turnovers" on public.turnovers for update to authenticated
+create policy "Crew update own turnovers" on public.portal_turnovers for update to authenticated
   using (public.is_cleaning_crew(auth.uid()) and (assigned_to = auth.uid() or assigned_to is null))
   with check (public.is_cleaning_crew(auth.uid()) and assigned_to = auth.uid());
-grant select, insert, update, delete on public.turnovers to authenticated;
-grant all on public.turnovers to service_role;
+grant select, insert, update, delete on public.portal_turnovers to authenticated;
+grant all on public.portal_turnovers to service_role;
 
 -- New jobs start with the current checklist.
 create or replace function public.fill_turnover_checklist()
@@ -773,14 +773,14 @@ begin
   return new;
 end;
 $$;
-drop trigger if exists trg_turnover_checklist on public.turnovers;
-create trigger trg_turnover_checklist before insert on public.turnovers
+drop trigger if exists trg_turnover_checklist on public.portal_turnovers;
+create trigger trg_turnover_checklist before insert on public.portal_turnovers
   for each row execute function public.fill_turnover_checklist();
 
 create table if not exists public.cleaning_reports (
   id uuid primary key default gen_random_uuid(),
-  turnover_id uuid references public.turnovers(id) on delete set null,
-  cabin_id uuid references public.cabins(id) on delete set null,
+  turnover_id uuid references public.portal_turnovers(id) on delete set null,
+  cabin_id uuid references public.portal_cabins(id) on delete set null,
   reported_by uuid not null default auth.uid() references auth.users(id) on delete cascade,
   kind text not null default 'damage' check (kind in ('damage','supplies','other')),
   note text not null check (char_length(note) between 1 and 2000),
