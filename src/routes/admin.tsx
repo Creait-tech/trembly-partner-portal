@@ -7,6 +7,11 @@ import { CateringManager } from "@/components/admin/catering-manager";
 import { AccommodationManager, EquipmentManager } from "@/components/admin/property-managers";
 import { VendorsManager, PackagesManager } from "@/components/admin/vendor-package-managers";
 import { PoliciesManager, ResourcesManager } from "@/components/admin/policy-resource-managers";
+import { PeopleManager } from "@/components/admin/people-manager";
+import { ApplicationsManager } from "@/components/admin/applications-manager";
+import { RetreatSetup } from "@/components/admin/retreat-setup";
+import { SettingsManager } from "@/components/admin/settings-manager";
+import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +19,10 @@ import { cn } from "@/lib/utils";
 const NO_SEARCH = {} as never;
 
 const TABS = [
-  { key: "events", label: "Events" },
+  { key: "people", label: "People" },
+  { key: "applications", label: "Applications" },
+  { key: "events", label: "Retreats" },
+  { key: "setup", label: "Booking & payments" },
   { key: "services", label: "Services" },
   { key: "catering", label: "Catering" },
   { key: "packages", label: "Packages" },
@@ -23,6 +31,7 @@ const TABS = [
   { key: "vendors", label: "Vendors" },
   { key: "policies", label: "Policies" },
   { key: "resources", label: "Resources" },
+  { key: "settings", label: "Settings" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -50,7 +59,11 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminPage() {
-  const [tab, setTab] = useState<TabKey>("events");
+  const [tab, setTab] = useState<TabKey>("people");
+  const { isStaff } = useAuth();
+  if (!isStaff) {
+    return <p className="py-20 text-center text-sm text-muted-foreground">This area is for the Trembly Bald team.</p>;
+  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -58,8 +71,7 @@ function AdminPage() {
         <div>
           <h1 className="font-display text-3xl text-foreground">Control Center</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage the centralized catalogs, pricing, packages, property, vendors, policies and
-            resources that power every retreat workspace.
+            People, applications, retreats, payments and the catalogs behind every retreat.
           </p>
         </div>
         {import.meta.env["DEV"] && (
@@ -92,7 +104,11 @@ function AdminPage() {
         ))}
       </div>
 
+      {tab === "people" && <PeopleManager />}
+      {tab === "applications" && <ApplicationsManager />}
       {tab === "events" && <EventsManager />}
+      {tab === "setup" && <RetreatSetup />}
+      {tab === "settings" && <SettingsManager />}
       {tab === "services" && <ServicesManager />}
       {tab === "catering" && <CateringManager />}
       {tab === "packages" && <PackagesManager />}

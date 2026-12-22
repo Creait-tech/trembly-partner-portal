@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useAuth, primaryRole } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
+import { PartnerHome, TeamTodo } from "@/components/partner-home";
 import { eventsQuery, packagesQuery } from "@/lib/queries";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,10 +29,10 @@ const NO_PARAMS = {} as never;
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard — Trembly Bald Host Success Portal" },
-      { name: "description", content: "Your personalized retreat planning workspace." },
-      { property: "og:title", content: "Dashboard — Trembly Bald Host Success Portal" },
-      { property: "og:description", content: "Your personalized retreat planning workspace." },
+      { title: "Home — Trembly Bald Partner Portal" },
+      { name: "description", content: "Your Trembly Bald partner workspace." },
+      { property: "og:title", content: "Home — Trembly Bald Partner Portal" },
+      { property: "og:description", content: "Your Trembly Bald partner workspace." },
     ],
   }),
   beforeLoad: ({ context }) => {
@@ -51,8 +52,7 @@ const STAGES = [
 ];
 
 function HomePage() {
-  const { user, roles } = useAuth();
-  const role = primaryRole(roles);
+  const { user, hasRole } = useAuth();
 
   if (!user) {
     return (
@@ -69,9 +69,10 @@ function HomePage() {
     );
   }
 
-  if (role === "admin") return <AdminDashboard />;
-  if (role === "coordinator") return <CoordinatorDashboard />;
-  return <HostDashboard />;
+  if (hasRole("admin")) return <AdminDashboard />;
+  if (hasRole("coordinator")) return <CoordinatorDashboard />;
+  if (hasRole("host")) return <HostDashboard />;
+  return <PartnerHome />;
 }
 
 function HostDashboard() {
@@ -107,8 +108,8 @@ function HostDashboard() {
             <div>
               <h2 className="font-display text-xl">No active retreat yet</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Your coordinator will create your retreat workspace. Once assigned, you'll see your
-                countdown, roadmap, and next steps here.
+                The Trembly Bald team sets up your retreat once your dates are booked. Then your
+                countdown, guest list and next steps show up here.
               </p>
             </div>
             <Button asChild>
@@ -328,6 +329,7 @@ function CoordinatorDashboard() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <h1 className="font-display text-3xl">Coordinator Dashboard</h1>
+      <TeamTodo />
       <Card>
         <CardHeader>
           <CardTitle className="font-display text-xl">Assigned Retreats</CardTitle>
@@ -377,6 +379,7 @@ function AdminDashboard() {
           </Link>
         </Button>
       </div>
+      <TeamTodo />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Upcoming Retreats" value={upcoming.length} icon={CalendarDays} />
         <StatCard label="Total Events" value={events?.length ?? 0} icon={Mountain} />
