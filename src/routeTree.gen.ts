@@ -10,12 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AvatarRouteImport } from './routes/avatar'
 import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as BuildRouteImport } from './routes/build'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as CleaningRouteImport } from './routes/cleaning'
 import { Route as CohostsRouteImport } from './routes/cohosts'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as GuestsRouteImport } from './routes/guests'
@@ -23,6 +25,7 @@ import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as MarketingRouteImport } from './routes/marketing'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MockRouteImport } from './routes/mock'
+import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as RequestsRouteImport } from './routes/requests'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SimulatorRouteImport } from './routes/simulator'
@@ -44,6 +47,11 @@ import { Route as RegisterTokenRouteImport } from './routes/register.$token'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -74,6 +82,11 @@ const BuildRoute = BuildRouteImport.update({
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CleaningRoute = CleaningRouteImport.update({
+  id: '/cleaning',
+  path: '/cleaning',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CohostsRoute = CohostsRouteImport.update({
@@ -109,6 +122,11 @@ const MessagesRoute = MessagesRouteImport.update({
 const MockRoute = MockRouteImport.update({
   id: '/mock',
   path: '/mock',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferralsRoute = ReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RequestsRoute = RequestsRouteImport.update({
@@ -199,12 +217,14 @@ const RegisterTokenRoute = RegisterTokenRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/avatar': typeof AvatarRoute
   '/budget': typeof BudgetRoute
   '/build': typeof BuildRoute
   '/calendar': typeof CalendarRoute
+  '/cleaning': typeof CleaningRoute
   '/cohosts': typeof CohostsRoute
   '/design': typeof DesignRoute
   '/guests': typeof GuestsRoute
@@ -212,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/marketing': typeof MarketingRoute
   '/messages': typeof MessagesRoute
   '/mock': typeof MockRouteWithChildren
+  '/referrals': typeof ReferralsRoute
   '/requests': typeof RequestsRoute
   '/resources': typeof ResourcesRoute
   '/simulator': typeof SimulatorRoute
@@ -232,18 +253,21 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/avatar': typeof AvatarRoute
   '/budget': typeof BudgetRoute
   '/build': typeof BuildRoute
   '/calendar': typeof CalendarRoute
+  '/cleaning': typeof CleaningRoute
   '/cohosts': typeof CohostsRoute
   '/design': typeof DesignRoute
   '/guests': typeof GuestsRoute
   '/journey': typeof JourneyRoute
   '/marketing': typeof MarketingRoute
   '/messages': typeof MessagesRoute
+  '/referrals': typeof ReferralsRoute
   '/requests': typeof RequestsRoute
   '/resources': typeof ResourcesRoute
   '/simulator': typeof SimulatorRoute
@@ -265,12 +289,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/avatar': typeof AvatarRoute
   '/budget': typeof BudgetRoute
   '/build': typeof BuildRoute
   '/calendar': typeof CalendarRoute
+  '/cleaning': typeof CleaningRoute
   '/cohosts': typeof CohostsRoute
   '/design': typeof DesignRoute
   '/guests': typeof GuestsRoute
@@ -278,6 +304,7 @@ export interface FileRoutesById {
   '/marketing': typeof MarketingRoute
   '/messages': typeof MessagesRoute
   '/mock': typeof MockRouteWithChildren
+  '/referrals': typeof ReferralsRoute
   '/requests': typeof RequestsRoute
   '/resources': typeof ResourcesRoute
   '/simulator': typeof SimulatorRoute
@@ -300,12 +327,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/admin'
     | '/auth'
     | '/avatar'
     | '/budget'
     | '/build'
     | '/calendar'
+    | '/cleaning'
     | '/cohosts'
     | '/design'
     | '/guests'
@@ -313,6 +342,7 @@ export interface FileRouteTypes {
     | '/marketing'
     | '/messages'
     | '/mock'
+    | '/referrals'
     | '/requests'
     | '/resources'
     | '/simulator'
@@ -333,18 +363,21 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/admin'
     | '/auth'
     | '/avatar'
     | '/budget'
     | '/build'
     | '/calendar'
+    | '/cleaning'
     | '/cohosts'
     | '/design'
     | '/guests'
     | '/journey'
     | '/marketing'
     | '/messages'
+    | '/referrals'
     | '/requests'
     | '/resources'
     | '/simulator'
@@ -365,12 +398,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/admin'
     | '/auth'
     | '/avatar'
     | '/budget'
     | '/build'
     | '/calendar'
+    | '/cleaning'
     | '/cohosts'
     | '/design'
     | '/guests'
@@ -378,6 +413,7 @@ export interface FileRouteTypes {
     | '/marketing'
     | '/messages'
     | '/mock'
+    | '/referrals'
     | '/requests'
     | '/resources'
     | '/simulator'
@@ -399,12 +435,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   AvatarRoute: typeof AvatarRoute
   BudgetRoute: typeof BudgetRoute
   BuildRoute: typeof BuildRoute
   CalendarRoute: typeof CalendarRoute
+  CleaningRoute: typeof CleaningRoute
   CohostsRoute: typeof CohostsRoute
   DesignRoute: typeof DesignRoute
   GuestsRoute: typeof GuestsRoute
@@ -412,6 +450,7 @@ export interface RootRouteChildren {
   MarketingRoute: typeof MarketingRoute
   MessagesRoute: typeof MessagesRoute
   MockRoute: typeof MockRouteWithChildren
+  ReferralsRoute: typeof ReferralsRoute
   RequestsRoute: typeof RequestsRoute
   ResourcesRoute: typeof ResourcesRoute
   SimulatorRoute: typeof SimulatorRoute
@@ -427,6 +466,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -469,6 +515,13 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cleaning': {
+      id: '/cleaning'
+      path: '/cleaning'
+      fullPath: '/cleaning'
+      preLoaderRoute: typeof CleaningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cohosts': {
@@ -518,6 +571,13 @@ declare module '@tanstack/react-router' {
       path: '/mock'
       fullPath: '/mock'
       preLoaderRoute: typeof MockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/referrals': {
+      id: '/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof ReferralsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/requests': {
@@ -674,12 +734,14 @@ const MockRouteWithChildren = MockRoute._addFileChildren(MockRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   AvatarRoute: AvatarRoute,
   BudgetRoute: BudgetRoute,
   BuildRoute: BuildRoute,
   CalendarRoute: CalendarRoute,
+  CleaningRoute: CleaningRoute,
   CohostsRoute: CohostsRoute,
   DesignRoute: DesignRoute,
   GuestsRoute: GuestsRoute,
@@ -687,6 +749,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketingRoute: MarketingRoute,
   MessagesRoute: MessagesRoute,
   MockRoute: MockRouteWithChildren,
+  ReferralsRoute: ReferralsRoute,
   RequestsRoute: RequestsRoute,
   ResourcesRoute: ResourcesRoute,
   SimulatorRoute: SimulatorRoute,
