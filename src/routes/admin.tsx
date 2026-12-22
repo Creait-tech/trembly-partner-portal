@@ -104,6 +104,7 @@ function AdminPage() {
         ))}
       </div>
 
+      <div className="min-w-0 overflow-x-auto">
       {tab === "people" && <PeopleManager />}
       {tab === "applications" && <ApplicationsManager />}
       {tab === "events" && <EventsManager />}
@@ -117,6 +118,7 @@ function AdminPage() {
       {tab === "vendors" && <VendorsManager />}
       {tab === "policies" && <PoliciesManager />}
       {tab === "resources" && <ResourcesManager />}
+      </div>
     </div>
   );
 }

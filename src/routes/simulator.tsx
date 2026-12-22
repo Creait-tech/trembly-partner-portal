@@ -1,7 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { accommodationCategoriesQuery } from "@/lib/queries";
+import { db, must, errorMessage } from "@/lib/db";
+import { estimateVenue } from "@/lib/rate-card";
+import { EventPicker, useCurrentEvent } from "@/components/event-context";
 import { calcProfitability, calcBreakEvenGuests, formatCents } from "@/lib/calculations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TrendingUp, Target, Plus, Save, GitCompare } from "lucide-react";
+import { TrendingUp, Target, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/simulator")({
@@ -40,6 +43,18 @@ interface Tier {
   sold: number;
 }
 
+interface Scenario {
+  id: string;
+  name: string;
+  ticket_config: Tier[] | null;
+  fixed_costs_cents: number;
+  variable_costs_cents: number;
+  processing_fee_percent: number;
+  expected_attendance: number | null;
+  projected_revenue_cents: number | null;
+  projected_profit_cents: number | null;
+}
+
 function SimulatorPage() {
   const { data: accomCats } = useSuspenseQuery(accommodationCategoriesQuery);
 
@@ -57,9 +72,33 @@ function SimulatorPage() {
   const [processingFeePct, setProcessingFeePct] = useState(3);
   const [mode, setMode] = useState<"explore" | "target">("explore");
   const [desiredProfit, setDesiredProfit] = useState(5000000);
-  const [scenarios, setScenarios] = useState<{ name: string; profit: number; revenue: number }[]>(
-    [],
-  );
+  const { event, events, select } = useCurrentEvent();
+  const qc = useQueryClient();
+  const scenariosKey = ["scenarios", event?.id];
+  const { data: scenarios = [] } = useQuery({
+    queryKey: scenariosKey,
+    enabled: !!event,
+    queryFn: () =>
+      must<Scenario[]>(
+        db.from("profitability_scenarios").select("*").eq("event_id", event!.id).order("created_at"),
+      ),
+  });
+
+  // Start from this retreat's real venue cost: the agreed price, or the rate card estimate.
+  const costFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!event || costFor.current === event.id) return;
+    costFor.current = event.id;
+    const venueCents =
+      event.contracted_fee_cents ??
+      estimateVenue(
+        event.venue_option,
+        event.arrival_date,
+        event.departure_date,
+        event.paying_guest_count + event.host_count + event.staff_count,
+      )?.totalCents;
+    if (venueCents) setFixedCosts(venueCents);
+  }, [event]);
 
   const totalSold = tiers.reduce((s, t) => s + t.sold, 0);
   const grossRevenue = tiers.reduce((s, t) => s + t.priceCents * t.sold, 0);
@@ -88,12 +127,49 @@ function SimulatorPage() {
     setTiers((prev) => prev.map((t, idx) => (idx === i ? { ...t, [field]: value } : t)));
   }
 
-  function saveScenario() {
-    setScenarios((prev) => [
-      ...prev,
-      { name: `Scenario ${prev.length + 1}`, profit: result.profit, revenue: grossRevenue },
-    ]);
-    toast.success("Scenario saved");
+  const saveScenario = useMutation({
+    mutationFn: async () => {
+      await must(
+        db
+          .from("profitability_scenarios")
+          .insert({
+            event_id: event!.id,
+            name: `Scenario ${scenarios.length + 1}`,
+            mode: "from_tickets",
+            ticket_config: tiers,
+            expected_attendance: totalSold,
+            fixed_costs_cents: fixedCosts,
+            variable_costs_cents: variableCosts,
+            processing_fee_percent: processingFeePct,
+            projected_revenue_cents: grossRevenue,
+            projected_profit_cents: result.profit,
+          })
+          .select("id"),
+      );
+    },
+    onSuccess: () => {
+      toast.success("Scenario saved");
+      void qc.invalidateQueries({ queryKey: scenariosKey });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
+  const removeScenario = useMutation({
+    mutationFn: async (id: string) => {
+      await must(db.from("profitability_scenarios").delete().eq("id", id).select("id"));
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: scenariosKey }),
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
+  function openScenario(s: Scenario) {
+    if (s.ticket_config) setTiers(s.ticket_config);
+    setFixedCosts(Number(s.fixed_costs_cents));
+    if (s.expected_attendance) {
+      setVariablePerGuest(Math.round(Number(s.variable_costs_cents) / s.expected_attendance));
+    }
+    setProcessingFeePct(Number(s.processing_fee_percent));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -101,12 +177,15 @@ function SimulatorPage() {
       <div>
         <h1 className="font-display text-3xl">Profitability Simulator</h1>
         <p className="mt-1 text-muted-foreground">
-          Experiment freely — this does not change your official retreat.
+          Experiment freely. This does not change your official retreat.
         </p>
+        <div className="mt-2">
+          <EventPicker events={events} event={event} onSelect={select} />
+        </div>
       </div>
 
       <Tabs value={mode} onValueChange={(v) => setMode(v as "explore" | "target")}>
-        <TabsList>
+        <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="explore">
             <TrendingUp className="mr-2 h-4 w-4" />
             Explore at ticket prices
@@ -300,7 +379,7 @@ function SimulatorPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="font-display text-lg">Saved Scenarios</CardTitle>
-          <Button size="sm" onClick={saveScenario} variant="outline">
+          <Button size="sm" onClick={() => saveScenario.mutate()} disabled={!event || saveScenario.isPending} variant="outline">
             <Save className="mr-2 h-4 w-4" />
             Save current
           </Button>
@@ -308,32 +387,39 @@ function SimulatorPage() {
         <CardContent>
           {scenarios.length > 0 ? (
             <div className="space-y-2">
-              {scenarios.map((s, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between rounded-lg border border-border p-3"
-                >
-                  <span className="font-medium">{s.name}</span>
-                  <div className="flex gap-4 text-sm">
-                    <span className="text-muted-foreground">Revenue: {formatCents(s.revenue)}</span>
-                    <span
-                      className={
-                        s.profit >= 0 ? "text-moss font-semibold" : "text-burnt font-semibold"
-                      }
-                    >
-                      Profit: {formatCents(s.profit)}
+              {scenarios.map((s) => {
+                const profit = Number(s.projected_profit_cents ?? 0);
+                return (
+                  <div
+                    key={s.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3"
+                  >
+                    <span className="font-medium">
+                      {s.name} · {s.expected_attendance ?? 0} guests
                     </span>
+                    <div className="flex flex-wrap items-center gap-4 text-sm">
+                      <span className="text-muted-foreground">
+                        Revenue: {formatCents(Number(s.projected_revenue_cents ?? 0))}
+                      </span>
+                      <span className={profit >= 0 ? "font-semibold text-moss" : "font-semibold text-burnt"}>
+                        Profit: {formatCents(profit)}
+                      </span>
+                      <Button size="sm" variant="outline" onClick={() => openScenario(s)}>
+                        Open
+                      </Button>
+                      <Button size="sm" variant="ghost" aria-label={`Delete ${s.name}`} onClick={() => removeScenario.mutate(s.id)}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ))}
-              <Button size="sm" variant="ghost">
-                <GitCompare className="mr-2 h-4 w-4" />
-                Compare scenarios
-              </Button>
+                );
+              })}
             </div>
           ) : (
             <p className="py-4 text-center text-sm text-muted-foreground">
-              No scenarios saved yet. Adjust your assumptions and save to compare.
+              {event
+                ? "No scenarios saved yet. Adjust your assumptions and save to compare."
+                : "Saving turns on once the Trembly Bald team opens your retreat."}
             </p>
           )}
         </CardContent>

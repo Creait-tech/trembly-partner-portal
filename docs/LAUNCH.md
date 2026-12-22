@@ -17,10 +17,14 @@ Target address: app.tremblybaldresorts.com
 
 ## Before the first real person signs in
 
-0. **Shared project.** The portal lives beside the retired command center tables, so its own tables that would clash are named `portal_profiles`, `portal_cabins`, `portal_turnovers` and `portal_messages`. Close sign-up access to the old tables before anyone new signs in.
-1. **Database.** Apply every file in `supabase/migrations` in order to a fresh Supabase project
-   (AI Studio "Cloud" is Supabase). The storage migration creates two buckets:
-   `partner-media` (public photos) and `partner-files` (private documents).
+0. **Old data locked (done Dec 22, 2026).** The portal shares a Supabase project with the retired
+   command center. App logins have no access to the old tables; nothing was deleted. The website's
+   inquiry and email sign-up forms can still add rows, and public site media is untouched.
+   The portal's clashing tables are named `portal_profiles`, `portal_cabins`, `portal_turnovers`
+   and `portal_messages`.
+1. **Database (done Dec 22, 2026).** Everything in `supabase/migrations` is live, applied as
+   condensed migrations named `portal_01` to `portal_08`. Add new changes in both places.
+   File storage uses two buckets: `partner-media` (public photos) and `partner-files` (private).
 2. **Email confirmation ON.** In Supabase Auth settings keep "Confirm email" on. Roles are only
    granted to a confirmed email. With it off, anyone could claim someone else's invite.
 3. **Email sending.** Supabase's built-in mailer is rate limited and often lands in spam. Set a
@@ -42,7 +46,7 @@ Target address: app.tremblybaldresorts.com
 
 ## Day to day
 
-- New retreat booked: Control Center, Retreats, add it. Then Booking & payments: venue option,
+- New retreat booked: Control Center, Retreats, New retreat. Then Booking & payments: venue option,
   agreed total from the signed quote, "Add the standard schedule", invite the host by email.
 - Money is still collected in CreaitOS. The portal shows the schedule and pay links; mark a line
   paid when the payment arrives.
@@ -55,7 +59,9 @@ Target address: app.tremblybaldresorts.com
 - Payments, contracts and e-sign stay in CreaitOS. The portal points to the signed agreement for
   cancellation terms.
 - The Profitability Simulator still uses the earlier room-type tiers and a 28 guest cap.
-- No end-to-end browser test against a live database has been run yet.
+- Browser-tested on a local copy of the database (Dec 22, 2026): every role, 19 flows, desktop and
+  phone. Not yet tested on the live project: real confirmation and password emails, and photo and
+  document uploads.
 
 ## Checks
 

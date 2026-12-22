@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -17,6 +17,9 @@ import {
 } from "@/lib/calculations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { db, must, errorMessage } from "@/lib/db";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
@@ -72,6 +75,81 @@ const TASK_STATUS_STYLES: Record<string, string> = {
   not_applicable: "bg-muted text-muted-foreground/60",
 };
 
+function NewRetreat() {
+  const qc = useQueryClient();
+  const [name, setName] = useState("");
+  const [arrival, setArrival] = useState("");
+  const [departure, setDeparture] = useState("");
+  const datesOk = (!arrival && !departure) || (!!arrival && !!departure && departure > arrival);
+  const create = useMutation({
+    mutationFn: async () => {
+      await must(
+        db
+          .from("retreat_events")
+          .insert({
+            name: name.trim(),
+            arrival_date: arrival || null,
+            departure_date: departure || null,
+          })
+          .select("id"),
+      );
+    },
+    onSuccess: () => {
+      toast.success(
+        "Retreat created. Next: Booking & payments, to add the price and invite the host.",
+      );
+      setName("");
+      setArrival("");
+      setDeparture("");
+      void qc.invalidateQueries();
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="font-display text-lg">New retreat</CardTitle>
+        <CardDescription>
+          Add a retreat once it is booked. The planning steps are filled in for you.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="space-y-2">
+            <Label htmlFor="nr-name">Retreat name</Label>
+            <Input id="nr-name" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="nr-arrival">Arrival</Label>
+            <Input
+              id="nr-arrival"
+              type="date"
+              value={arrival}
+              onChange={(e) => setArrival(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="nr-departure">Departure</Label>
+            <Input
+              id="nr-departure"
+              type="date"
+              value={departure}
+              onChange={(e) => setDeparture(e.target.value)}
+            />
+          </div>
+        </div>
+        {!datesOk && <p className="text-xs text-destructive">Departure must be after arrival.</p>}
+        <Button
+          onClick={() => create.mutate()}
+          disabled={create.isPending || !name.trim() || !datesOk}
+        >
+          Create retreat
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function EventsManager() {
   const { data: events } = useSuspenseQuery(adminEventsQuery);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -81,88 +159,91 @@ export function EventsManager() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="font-display text-xl">Retreat Events</CardTitle>
-        <CardDescription>
-          Every host's retreat workspace. Open any event to view its full planning progress, tasks,
-          selections, finances, avatar work and scenarios — exactly what the host sees.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {events && events.length > 0 ? (
-          events.map((e) => {
-            const arrival = e.arrival_date ? parseISO(e.arrival_date) : null;
-            const daysOut = arrival ? differenceInCalendarDays(arrival, new Date()) : null;
-            const stageIdx = STAGE_ORDER.indexOf(e.current_stage);
-            return (
-              <button
-                key={e.id}
-                onClick={() => setSelectedId(e.id)}
-                className="flex w-full items-center justify-between rounded-lg border border-border p-4 text-left transition-colors hover:border-accent hover:bg-accent/5"
-              >
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">{e.name}</span>
-                    <Badge variant="outline" className="text-xs">
-                      {e.status}
-                    </Badge>
-                    {e.package && (
-                      <Badge variant="secondary" className="text-xs">
-                        {e.package.name}
+    <div className="space-y-6">
+      <NewRetreat />
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-display text-xl">Retreat Events</CardTitle>
+          <CardDescription>
+            Every host's retreat workspace. Open any event to view its full planning progress,
+            tasks, selections, finances, avatar work and scenarios — exactly what the host sees.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {events && events.length > 0 ? (
+            events.map((e) => {
+              const arrival = e.arrival_date ? parseISO(e.arrival_date) : null;
+              const daysOut = arrival ? differenceInCalendarDays(arrival, new Date()) : null;
+              const stageIdx = STAGE_ORDER.indexOf(e.current_stage);
+              return (
+                <button
+                  key={e.id}
+                  onClick={() => setSelectedId(e.id)}
+                  className="flex w-full items-center justify-between rounded-lg border border-border p-4 text-left transition-colors hover:border-accent hover:bg-accent/5"
+                >
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{e.name}</span>
+                      <Badge variant="outline" className="text-xs">
+                        {e.status}
                       </Badge>
-                    )}
-                  </div>
-                  <div className="mt-1 flex flex-wrap gap-3 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <CalendarDays className="h-3 w-3" />
-                      {e.arrival_date
-                        ? format(parseISO(e.arrival_date), "MMM d, yyyy")
-                        : "Dates TBD"}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Users className="h-3 w-3" />
-                      {e.paying_guest_count} guests
-                    </span>
-                    {daysOut != null && daysOut >= 0 && <span>{daysOut} days to arrival</span>}
-                    {e.contracted_fee_cents != null && (
-                      <span className="flex items-center gap-1">
-                        <TrendingUp className="h-3 w-3" />
-                        {formatCents(Number(e.contracted_fee_cents))}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-2 flex items-center gap-2">
-                    <Progress value={e.planning_progress} className="h-1.5 max-w-[160px]" />
-                    <span className="text-xs text-muted-foreground">
-                      {STAGE_LABELS[e.current_stage] ?? e.current_stage} · {e.planning_progress}%
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  {stageIdx >= 0 && (
-                    <div className="hidden items-center gap-1 sm:flex">
-                      {STAGE_ORDER.map((s, i) => (
-                        <span
-                          key={s}
-                          className={cn(
-                            "h-1.5 w-6 rounded-full",
-                            i < stageIdx ? "bg-moss" : i === stageIdx ? "bg-accent" : "bg-muted",
-                          )}
-                        />
-                      ))}
+                      {e.package && (
+                        <Badge variant="secondary" className="text-xs">
+                          {e.package.name}
+                        </Badge>
+                      )}
                     </div>
-                  )}
-                  <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                </div>
-              </button>
-            );
-          })
-        ) : (
-          <p className="py-8 text-center text-muted-foreground">No retreat events yet.</p>
-        )}
-      </CardContent>
-    </Card>
+                    <div className="mt-1 flex flex-wrap gap-3 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <CalendarDays className="h-3 w-3" />
+                        {e.arrival_date
+                          ? format(parseISO(e.arrival_date), "MMM d, yyyy")
+                          : "Dates TBD"}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Users className="h-3 w-3" />
+                        {e.paying_guest_count} guests
+                      </span>
+                      {daysOut != null && daysOut >= 0 && <span>{daysOut} days to arrival</span>}
+                      {e.contracted_fee_cents != null && (
+                        <span className="flex items-center gap-1">
+                          <TrendingUp className="h-3 w-3" />
+                          {formatCents(Number(e.contracted_fee_cents))}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-2 flex items-center gap-2">
+                      <Progress value={e.planning_progress} className="h-1.5 max-w-[160px]" />
+                      <span className="text-xs text-muted-foreground">
+                        {STAGE_LABELS[e.current_stage] ?? e.current_stage} · {e.planning_progress}%
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {stageIdx >= 0 && (
+                      <div className="hidden items-center gap-1 sm:flex">
+                        {STAGE_ORDER.map((s, i) => (
+                          <span
+                            key={s}
+                            className={cn(
+                              "h-1.5 w-6 rounded-full",
+                              i < stageIdx ? "bg-moss" : i === stageIdx ? "bg-accent" : "bg-muted",
+                            )}
+                          />
+                        ))}
+                      </div>
+                    )}
+                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                </button>
+              );
+            })
+          ) : (
+            <p className="py-8 text-center text-muted-foreground">No retreat events yet.</p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 

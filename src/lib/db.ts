@@ -237,6 +237,18 @@ export interface RetreatEvent {
   registration_open: boolean;
   registration_note: string | null;
   guest_capacity: number | null;
+  venue_option: string;
+  plan: RetreatPlan | null;
+}
+
+/** What the host picked on Build My Retreat. */
+export interface RetreatPlan {
+  arrival: string;
+  departure: string;
+  diningPackageId: string | null;
+  services: { serviceId: string; participants?: number; sessions?: number; quantity?: number }[];
+  savedAt: string;
+  sentAt?: string;
 }
 
 export function errorMessage(e: unknown): string {

@@ -1,7 +1,9 @@
-import { useState, useMemo } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
+import { db, must, errorMessage, type RetreatPlan } from "@/lib/db";
+import { EventPicker, useCurrentEvent } from "@/components/event-context";
 import { servicesQuery, cateringPackagesQuery, accommodationCategoriesQuery } from "@/lib/queries";
 import {
   calcNights,
@@ -72,7 +74,9 @@ interface SelectedService {
 }
 
 function BuildPage() {
-  const { user } = useAuth();
+  const { fullName } = useAuth();
+  const { event, events, select } = useCurrentEvent();
+  const qc = useQueryClient();
   const { data: services } = useSuspenseQuery(servicesQuery);
   const { data: cateringPackages } = useSuspenseQuery(cateringPackagesQuery);
   const { data: accomCats } = useSuspenseQuery(accommodationCategoriesQuery);
@@ -178,6 +182,112 @@ function BuildPage() {
     );
   }
 
+  // Open the booked retreat with whatever was saved last.
+  const loadedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!event || !services || loadedFor.current === event.id) return;
+    loadedFor.current = event.id;
+    const plan = event.plan;
+    setArrivalDate(plan?.arrival || event.arrival_date || "");
+    setDepartureDate(plan?.departure || event.departure_date || "");
+    setPayingGuests(event.paying_guest_count || 20);
+    setHosts(event.host_count);
+    setStaff(event.staff_count);
+    setVenueOptionId(event.venue_option as VenueOptionId);
+    setDiningPackageId(plan?.diningPackageId ?? null);
+    setSelected(
+      (plan?.services ?? []).flatMap((line) => {
+        const svc = services.find((x) => x.id === line.serviceId);
+        if (!svc) return [];
+        const unitPriceCents = svc.estimated_price_cents ? Number(svc.estimated_price_cents) : null;
+        const result = calcServicePrice({
+          pricingMethod: svc.pricing_method,
+          unitPriceCents,
+          participants: line.participants,
+          sessions: line.sessions,
+          quantity: line.quantity,
+        });
+        return [
+          {
+            ...line,
+            name: svc.name,
+            pricingMethod: svc.pricing_method,
+            unitPriceCents,
+            priceDisplay: svc.price_display ?? "",
+            estimatedCents: result.costCents,
+            isUnpriced: result.isUnpriced,
+          },
+        ];
+      }),
+    );
+  }, [event, services]);
+
+  function planSummary(): string {
+    const lines = [
+      `Retreat plan for ${event?.name ?? "my retreat"}`,
+      `Dates: ${arrivalDate} to ${departureDate} (${nights} nights)`,
+      `Venue: ${venue?.option.name ?? "not chosen"}`,
+      `People: ${payingGuests} paying guests, ${hosts} hosts, ${staff} staff`,
+      `Dining: ${selectedCatering?.name ?? "not chosen"}`,
+      ...selected.map((s) => `Add: ${s.name} (${s.isUnpriced ? "needs a quote" : formatCents(s.estimatedCents)})`),
+      `Estimated total: ${formatCents(estimatedTotal)}${hasUnpriced ? ", plus items that need a quote" : ""}`,
+    ];
+    return lines.join("\n").slice(0, 4000);
+  }
+
+  const savePlan = useMutation({
+    mutationFn: async (send: boolean) => {
+      if (!event) throw new Error("No retreat to save to yet.");
+      const now = new Date().toISOString();
+      const previous = event.plan?.sentAt;
+      const plan: RetreatPlan = {
+        arrival: arrivalDate,
+        departure: departureDate,
+        diningPackageId,
+        services: selected.map(({ serviceId, participants, sessions, quantity }) => ({
+          serviceId,
+          ...(participants === undefined ? {} : { participants }),
+          ...(sessions === undefined ? {} : { sessions }),
+          ...(quantity === undefined ? {} : { quantity }),
+        })),
+        savedAt: now,
+        ...(previous ? { sentAt: previous } : {}),
+      };
+      const store = (p: RetreatPlan) =>
+        must(
+          db
+            .from("retreat_events")
+            .update({
+              paying_guest_count: payingGuests,
+              host_count: hosts,
+              staff_count: staff,
+              venue_option: venueOptionId,
+              plan: p,
+            })
+            .eq("id", event.id)
+            .select("id")
+            .single(),
+        );
+      await store(plan);
+      if (send) {
+        await must(
+          db
+            .from("portal_messages")
+            .insert({ event_id: event.id, body: planSummary(), sender_name: fullName })
+            .select("id"),
+        );
+        await store({ ...plan, sentAt: now });
+      }
+    },
+    onSuccess: (_, send) => {
+      toast.success(send ? "Sent to the Trembly Bald team. Their reply will be under Messages." : "Plan saved.");
+      void qc.invalidateQueries({ queryKey: ["my-events"] });
+      void qc.invalidateQueries({ queryKey: ["events"] });
+      void qc.invalidateQueries({ queryKey: ["messages"] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
   const diningServices = services?.filter((s) => s.category?.name === "Dining") ?? [];
   const activityServices =
     services?.filter(
@@ -203,9 +313,12 @@ function BuildPage() {
         <p className="mt-1 text-muted-foreground">
           Customize your retreat experience. Your financial summary updates live.
         </p>
+        <div className="mt-2">
+          <EventPicker events={events} event={event} onSelect={select} />
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           {/* Step 1 */}
           <Card>
@@ -635,12 +748,33 @@ function BuildPage() {
               <CardTitle className="font-display text-xl">Review Your Retreat</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button onClick={() => toast.success("Draft saved")} variant="outline">
-                Save Draft
-              </Button>{" "}
-              <Button onClick={() => toast.info("Submitted to coordinator for approval")}>
-                Submit to Coordinator
-              </Button>
+              {event ? (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    Save as often as you like. Sending puts this plan in your Messages with the
+                    Trembly Bald team, who confirm dates and prices.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" disabled={savePlan.isPending} onClick={() => savePlan.mutate(false)}>
+                      Save plan
+                    </Button>
+                    <Button disabled={savePlan.isPending || nights < 2} onClick={() => savePlan.mutate(true)}>
+                      Send to the team
+                    </Button>
+                  </div>
+                  {event.plan?.sentAt && (
+                    <p className="text-xs text-muted-foreground">
+                      Last sent {new Date(event.plan.sentAt).toLocaleString()}.{" "}
+                      <Link to="/messages" className="underline">Open messages</Link>
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  You can try out a plan here. Saving turns on once your booking is confirmed and the
+                  Trembly Bald team opens your retreat.
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
