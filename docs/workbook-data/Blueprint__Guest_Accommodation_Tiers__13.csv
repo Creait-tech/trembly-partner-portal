@@ -1,0 +1,10 @@
+CATEGORY ID,ACCOMMODATION CATEGORY,EXAMPLE GUEST PRICE,30% DEPOSIT,REMAINING,OWNER-CONFIRMED FULL-CAMPUS SPOTS,SOURCE CABIN(S),NOTES / VERIFICATION
+AC-01,Shared bedroom · shared bathroom,"$2,150.00",$645.00,"$1,505.00",8,"4, 7, 11",Guest has own bed; shared room and bathroom
+AC-02,Shared bedroom · ensuite bathroom,"$2,250.00",$675.00,"$1,575.00",4,7,"Cabin 7: two shared ensuite bedrooms, two full-size beds per bedroom; verify onsite."
+AC-03,Open loft · two-guest cabin,"$2,300.00",$690.00,"$1,610.00",2,10,"Open loft with left/right beds separated by stairs, no bedroom doors; disclose sightlines and access. Standard allocation two guests; companions conditional."
+AC-04,Small private bedroom,"$2,300.00",$690.00,"$1,610.00",1,7,"Cabin 7 full-size bed, reduced ceiling height; disclose and measure clearance. Verify bathroom."
+AC-05,Private bedroom · shared bathroom,"$2,450.00",$735.00,"$1,715.00",6,"3, 4, 5, 7",Ensure enclosed bedroom and exact bath arrangements
+AC-06,Private bedroom · king bed,"$2,550.00",$765.00,"$1,785.00",2,"7, 11",Cabins 7 and 11: private king bedroom with shared bathroom; verify onsite.
+AC-07,Private bedroom · ensuite bathroom,"$2,750.00",$825.00,"$1,925.00",2,"3, 4",Verify true private bathroom access
+AC-08,Entire private cabin,"$3,250.00",$975.00,"$2,275.00",3,"1, 2, 12",One guaranteed cabin category; exact cabin assigned later
+TOTALS,Owner-confirmed full-campus allocation,,,,28,,Owner confirms 28 guest ticket positions; Cabin 9 reserved for host and excluded. Verify actual category-to-bed mapping and selected campus configuration before sale.

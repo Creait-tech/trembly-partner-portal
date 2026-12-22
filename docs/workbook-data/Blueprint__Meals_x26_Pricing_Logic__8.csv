@@ -1,0 +1,7 @@
+STAY,NIGHTS,DAYS,BREAKFAST,FULL LUNCH,LIGHT LUNCH,DINNER,TOTAL MEAL SERVICES
+Minimum retreat,2,3,2,1,2,2,7
+Recommended retreat,3,4,3,2,2,3,10
+Five-day retreat,4,5,4,3,2,4,13
+Six-day retreat,5,6,5,4,2,5,16
+Dynamic rule,N,N+1,N,N-1,2,N,3N+1
+IMPORTANT,"Every arrival day has light lunch and dinner; every departure day has breakfast and light lunch. No arrival breakfast, no departure dinner. Caterer pricing may differ by meal type, number of guests, guest needs and service. This table assumes all meals included for an overnight catered event; verify contract package.",,,,,,

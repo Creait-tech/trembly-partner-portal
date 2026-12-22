@@ -1,0 +1,10 @@
+FIELD,HOST OR VENDOR INPUT,VALIDATION,OUTPUT,TIMING,OWNER,PORTAL RULE
+Vendor source,Trembly preferred vendor / host-provided vendor,Both follow approval standards,Vendor request routed to operations,At activity selection,Host,No automatic vendor confirmation
+Service requested,"Yoga, massage, private chef, hike, transport, workshop or other",Match intended activity and attendee group,Relevant service-specific questions,Before quote,Host,Show conditional checklists
+Guest count / session capacity,Expected participants and session format,"Validate vendor maximum, space, scheduling and equipment quantities",Staff and prop requirements,Before pricing,Host + Vendor,Update price and capacity
+Vendor equipment supplied,"Item, quantity, setup and any special needs",Confirm actually supplied,Bring list,Before venue approval,Vendor,Equipment reconciliation
+Trembly equipment requested,Props/table/AV item and count,"Only assign inspected, available stock for requested times",Reservation or procurement request,Before vendor booking,Venue Ops,Conflict warning for double-booking
+Spatial needs,"Indoor/outdoor, square footage, privacy, floor type, access, weather backup",Venue suitability,Space assignment and setup map,Before confirmation,Vendor + Ops,Cannot book incompatible activity
+Insurance / credentials status,Documents and expiration,Venue approval required,Verified / needs update / declined,Before event confirmation,Vendor + Ops,Reminders for expiration
+Vendor cost,"Quote, deposits and fees",Approved quote and cancellation terms,Finance update,Before host approves,Vendor + Finance,Changes sticky pricing strip
+Final work order,"Service time, arrival, staff contact, space, equipment, guest count",All prior gates complete,Confirmed event assignment,Before run-of-show lock,Coordinator,Auto-create setup and teardown tasks

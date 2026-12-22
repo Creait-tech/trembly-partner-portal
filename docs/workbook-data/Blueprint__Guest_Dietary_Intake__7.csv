@@ -1,0 +1,11 @@
+SECTION,FIELD / QUESTION,TYPE,REQUIRED?,VISIBLE TO,TRIGGER,FOLLOW-UP / RULE,REUSED IN
+Dietary,Do you have any food allergies?,Yes / No / Prefer to discuss,Yes,Guest Services + approved caterer,At guest registration,If yes request ingredients and accommodation review,Individual catering manifest
+Dietary,Which foods or ingredients cause an allergic reaction?,Multi-select + details,If yes,Restricted culinary staff,Allergy = Yes,"Use exact ingredients, not just broad labels; clarify by trained staff",Kitchen prep
+Dietary,Are you concerned about cross-contact or trace exposure?,Yes / No / Unsure + private contact,If allergy,Restricted culinary staff,Allergy = Yes,Staff review; don't guarantee allergen-free environment unless established,Accommodation decision
+Dietary,Do you have food sensitivities or intolerances?,Yes / No / Prefer to discuss + detail,Yes,Restricted culinary staff,At registration,Separate from allergies; clarify requirements,Meal substitutions
+Dietary,How would you describe your usual eating pattern?,Checkboxes,Yes,Restricted culinary staff,At registration,Vegetarian / Vegan / Omnivore / Other / Prefer to discuss,Meal planning
+Dietary,"Are there any foods you avoid for personal, religious, or other reasons?",Checkboxes + free text,Yes,Restricted culinary staff,At registration,"No pork, no beef, halal, kosher, other; review feasibility with caterer",Meal planning
+Dietary,Do you need us to follow up privately about your food?,Yes / No + best contact method,Yes,Guest Services,At registration,Avoid exposing personal information to host or other guests,Guest follow-up
+Dietary,Does the suggested menu meet your needs?,Confirmation / unresolved,Before cutoff,Guest Services + caterer,After menu review,Flag any unaddressed needs for direct review,Accommodation status
+Dietary,Final reconfirmation,Confirm / change request,Yes,Guest Services + caterer,Before supplier final count,Changes after cutoff may need escalation or alternate solution,Final caterer manifest
+Privacy,Consent to share dietary details with the catering provider for meal accommodation?,Consent + notice,Required for processing details,Guest Services + caterer,When collecting details,"Explain limited purpose, handling, retention and contact route",Vendor handoff

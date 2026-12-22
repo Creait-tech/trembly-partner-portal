@@ -1,0 +1,10 @@
+CATEGORY ID,CATEGORY,EXAMPLE PRICE,VERIFIED EVENT CAPACITY,HELD,DEPOSIT CONFIRMED,ASSIGNED,AVAILABLE TO SELL,DISPLAY STATUS,NOTES,INVENTORY VERIFIED?
+AC-01,Shared bedroom / shared bathroom,"$2,150",,0,0,0,,UNVERIFIED,Physical Room Audit: one row per approved sellable unit; exclude host-only Cabin 9 and mutually exclusive room/cabin inventory.,NO
+AC-02,Shared bedroom / ensuite bathroom,"$2,250",,0,0,0,,UNVERIFIED,Physical Room Audit: one row per approved sellable unit; exclude host-only Cabin 9 and mutually exclusive room/cabin inventory.,NO
+AC-03,Open loft / two-guest cabin,"$2,300",,0,0,0,,UNVERIFIED,Physical Room Audit: one row per approved sellable unit; exclude host-only Cabin 9 and mutually exclusive room/cabin inventory.,NO
+AC-04,Small private room,"$2,300",,0,0,0,,UNVERIFIED,Physical Room Audit: one row per approved sellable unit; exclude host-only Cabin 9 and mutually exclusive room/cabin inventory.,NO
+AC-05,Private room / shared bathroom,"$2,450",,0,0,0,,UNVERIFIED,Physical Room Audit: one row per approved sellable unit; exclude host-only Cabin 9 and mutually exclusive room/cabin inventory.,NO
+AC-06,Private king room,"$2,550",,0,0,0,,UNVERIFIED,Physical Room Audit: one row per approved sellable unit; exclude host-only Cabin 9 and mutually exclusive room/cabin inventory.,NO
+AC-07,Private room / ensuite bathroom,"$2,750",,0,0,0,,UNVERIFIED,Physical Room Audit: one row per approved sellable unit; exclude host-only Cabin 9 and mutually exclusive room/cabin inventory.,NO
+AC-08,Entire private cabin,"$3,250",,0,0,0,,UNVERIFIED,Physical Room Audit: one row per approved sellable unit; exclude host-only Cabin 9 and mutually exclusive room/cabin inventory.,NO
+TOTAL,Verified event totals,,,0,0,0,,VERIFY ALL TIERS,"28 is owner-confirmed full-campus guest allocation, not live availability. Set unused tiers to verified zero only after audit.",

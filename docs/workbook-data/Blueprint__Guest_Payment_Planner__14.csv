@@ -1,0 +1,23 @@
+GUEST PAYMENT PLANNER,VALUE,DESCRIPTION / VALIDATION
+Example accommodation price,"$2,450.00",Private bedroom/shared bath example; changeable
+Reservation deposit percent,30%,Proposed 30%
+Number of total payments,3,1 = pay in full; 2 or 3 standard if enough time; 4 for sufficiently early bookings
+Payment 1 at booking,$735.00,"If installment plan, deposit counts as first installment"
+Remaining amount,"$1,715.00",Exact cents remaining
+Payment 2,$857.50,Suggested scheduled payment; all future installments due by event cutoff
+Payment 3,$857.50,Third payment if chosen
+Payment 4,$0.00,Last payment absorbs rounding residue
+Total installments,"$2,450.00",Must equal ticket price exactly
+Calculation check,PASS,Rounding check
+Booking date,,Enter booking date for planned checkout; schedule rules below
+Retreat arrival date,,Use actual arrival date
+Final balance due days before arrival,30,Proposed standard; optional stricter 45 days selected per retreat
+Final balance deadline,,"Note: enter arrival in B13, cutoff days B14"
+Plan eligible?,ENTER DATES,Approved spacing and early-booking threshold must be confirmed; no plan after cutoff.
+REMINDER,Suggested even-date spacing only; use actual authorized dates and approved guest policy. All remaining installments finish by cutoff.,Financial terms are proposed and need final host/merchant approvals
+Approved minimum gap in days,,Set actual policy; no assumed gap
+Four-payment eligibility approved?,,YES only after applicable early-booking threshold reviewed
+Suggested payment 1 date,,At booking
+Suggested payment 2 date,,Model only; approve date before authorizing charge
+Suggested payment 3 date,,Model only
+Suggested payment 4 date,,Final installment by cutoff

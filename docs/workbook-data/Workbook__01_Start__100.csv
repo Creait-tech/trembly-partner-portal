@@ -1,0 +1,68 @@
+TREMBLY BALD • EVENT WORKSPACE,ENTER OR VIEW,WHO / HOW
+Event ID,,Coordinator: unique identifier; duplicate this clean template for each event
+Event name,,Host / coordinator
+Host name / organization,,Host
+Assigned coordinator,,Coordinator
+Package,,Coordinator selects contracted package
+Campus / booked configuration,,Coordinator: exact booked cabins / spaces; verify calendar
+Arrival date,,Coordinator: approved date; default 9–11 AM check-in
+Departure date,,Coordinator: approved date; checkout 1 PM
+Signing date,,Coordinator: actual contract date
+Nights,,Calculated; minimum 2 nights
+Chargeable calendar days,,Arrival and departure both billed
+Daily reference rate,"$5,000.00","Coordinator: $5,000/day reference; contracted amount controls"
+Approved discount,0%,Coordinator: only agreed discount
+Estimated base fee,,"Calculated, not a signed quote"
+Signed base fee,,Coordinator: enter approved contract amount after discount
+Catering mode,,Coordinator / host: select contracted mode
+Guest payment collection,,Coordinator: use N/A for Gathering; Trembly-managed only if contracted
+Contract / policy version,,"Coordinator: reference, not private contract link"
+External vendors selected?,,Coordinator: yes includes catering provider if applicable
+Host outside provider?,,Coordinator
+Activities selected?,,Host / coordinator
+Welcome gifts?,,Host / coordinator
+Media / photo?,,Host / coordinator
+Yoga?,,Host / coordinator
+Massage?,,Host / coordinator
+Paid ads?,,Host / coordinator
+Robes offered?,,Coordinator: only verified stock
+FAM / tour?,,Coordinator: included FAM for both retreat packages; confirm date or decline
+Optional host reflection?,,Host
+Promotion / testimonial request?,,Host / coordinator
+Launch target date,,Host / coordinator: planned public launch or invitation date
+Setup check,COMPLETE SETUP,Not an authorization to sell or promise services
+Days until arrival,,Calculated
+Verified task progress,0%,Only applicable tasks with evidence count
+Open host tasks,0,Filter 02 Tasks by responsibility
+Open coordinator / team tasks,0,Coordinator owns follow-through
+Open joint tasks,0,Filter joint work
+Overdue tasks,0,Review at weekly check-in
+Due in next 7 days,0,Review at weekly check-in
+Approved bed positions,,Verified event subset only; 28 standard full-campus positions
+Confirmed / assigned reservations,0,One guest per bed/cabin; exceptions handled separately
+Projected host profit,,"Forecast only, not cash"
+Host base balance,,Excludes separately tracked extras
+HOW TO USE,COORDINATOR START HERE,"Terracotta = host input; moss green = coordinator; cool gray = calculated; golden yellow = approval. Colors guide editing, not access permissions."
+1,Enter setup fields above,"Copy template for each signed event. Check central property availability, scope, terms and actual contract. Never put card data, guest health info, emergency contacts, private vendor documents or venue internal margins in this shared file."
+2,02 Tasks,"Filter Applicability = Applicable; assign people, enter dates and evidence. Set N/A with reason for skipped items. Repeated checkpoints get separate dated entries in 10 Approvals."
+3,03 Host Brief + 04 Avatar,Host answers questions; Gathering skips avatar. Experience host leads marketing; Signature coordinator arranges contracted support.
+4,05 Launch + 06 Budget + 07 Rooming,"Enter approved prices/quotes, validate beds and offer. Registration remains in test until authorized. One manual inventory owner; never run simultaneous independent checkouts."
+5,08 Vendors + 09 Itinerary,"Record actual requests, quotes, approved dates, equipment, meal times and supplier deadlines. No quote/insurance means pending, not confirmed."
+6,10 Approvals + 11 Closeout,"Track launch/readiness gates, date/scope change requests, post-event settlement and property reset. Payout only after event reconciliation."
+7,Sharing,Keep this template private. Do not share this copied-master file directly: make a fresh event copy after reviewing the current tabs and permissions (no original master revision history in the fresh copy). Store restricted records separately.
+8,Bed-sharing / Murphy beds,Not enabled in standard inventory. Requests are case by case: verify capacity and quote/approve separately; do not add beds automatically.
+9,Policy and references,Host and guest cancellation policies must be approved separately; quote/insurance standards pending review. Master remains internal reference; no public access link in this shared workbook.
+PHASE,VERIFIED DONE / APPLICABLE,PROGRESS
+P0,0 / 0,0%
+P1,0 / 0,0%
+P2,0 / 0,0%
+P3,0 / 0,0%
+P4,0 / 0,0%
+P5,0 / 0,0%
+P6,0 / 0,0%
+P7,0 / 0,0%
+P8,0 / 0,0%
+P9,0 / 0,0%
+P10,0 / 0,0%
+Launch approval status,NOT APPROVED,Launch gate must be signed off by coordinator / finance; actual proof required.
+Itinerary length,,For longer events add dated rows and confirm meal counts; the template generates up to 8 days.

@@ -1,0 +1,12 @@
+PHASE,MAJOR STAGE,WHAT'S INSIDE,WORKSTREAM,PHASE EXIT / DEFINITION OF DONE,HOW IT OVERLAPS,BLUEPRINT STEPS,BLUEPRINT DONE,BLUEPRINT PROGRESS,MANUAL TASKS,MANUAL VERIFIED DONE,MANUAL PROGRESS
+P0,Opportunity & Fit,Inquiry → discovery → proposed dates → service tier → contract,Booking,"Signed scope, confirmed dates, deposit received",Starts before retreat is booked,9,0,0%,12,0,0%
+P1,Vision & Audience,Event concept → ideal guest → objectives → experience promise,Strategy,Approved retreat brief,Can begin before booking,11,0,0%,12,0,0%
+P2,"Property, Capacity & Pricing",Dates → cabins → room inventory → ticket tiers → costs → break-even,Finance,Approved viable price and inventory,Overlaps P1 and P3,16,0,0%,18,0,0%
+P3,Experience Design & Vendors,Catering → providers → excursions → schedule → transport → equipment,Operations,Quoted and reserved critical vendors,Starts early; final details later,22,0,0%,27,0,0%
+P4,Sales Infrastructure & Launch,Brand → landing page → checkout → CRM → marketing assets → test,Marketing,Registration live and tested,Requires viable offer and room inventory,8,0,0%,10,0,0%
+P5,Marketing & Enrollment,Audience outreach → content → partners → ads (optional) → conversions,Sales,Enrollment meets agreed go/no-go threshold,Runs parallel to P3 and P6,7,0,0%,8,0,0%
+P6,Guest Journey & Thoughtful Touches,Registration → preferences → rooming → welcomes → gifts → photo consent,Guest care,Guest roster and experience readiness,Runs alongside sales,20,0,0%,21,0,0%
+P7,Finance & Final Readiness,Deposits → cash flow → final guest payments → vendor settlement → final counts,Control,Pre-event settlement and signed-off run of show,T-90 milestone; firm T-30 host funding; supplier deadlines may be earlier; late ticket sales capacity-controlled,9,0,0%,15,0,0%
+P8,Delivery & Final-Day Experience,Arrival → check-in → meals → activities → group photo → surveys → departure,Onsite,"Safe, coordinated retreat and documented departure",During event,9,0,0%,11,0,0%
+P9,Turnover & Property Reset,Lost-property sweep → before photos → Turno cleaning → after photos → restock,Housekeeping,Every cabin restored to approved visual standard,Departure day / subsequent turnaround,8,0,0%,7,0,0%
+P10,Post-Retreat Learning & Repeat,Actual financial reconciliation → feedback → permitted media → debrief → next retreat,Growth,"Closeout, improvements, renewal invitation",Begins on final day; closes afterward,6,0,0%,9,0,0%

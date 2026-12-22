@@ -1,0 +1,36 @@
+CONTROL / STAGE,HOST COLLECTS GUEST PAYMENTS,TREMBLY MANAGES GUEST PAYMENTS VIA CRM,REQUIRED OUTPUT / OPEN DECISION,,,,
+Host contract and date reservation,"Host pays 30% of contracted base fee at signing directly, regardless of guest collections",Host pays 30% at signing directly; no reliance on future ticket sales for initial date reservation,Percentage based on actual contracted fee after approved discounts; later milestones 30% T-90 and 40% T-30. Short-lead bookings catch up to cumulative due amount.,,,,
+Standard host fee,"Flat fee plus approved extras, with approved discounts reflected in contract",Same flat fee; agreed later milestones may be funded from cleared eligible guest receipts or host direct payment,"Confirmed $5,000 per calendar day reference rate, including arrival and departure days. Approved discounts apply to contracted fee; public offer and tier-specific rates must be aligned.",,,,
+Guest checkout,Host owns guest payment collection and guest payment follow-up,"Trembly manages guest checkout, installments and payment administration","Merchant/processor setup, legal roles, data/fees/refund responsibility documented before launch",,,,
+Venue and vendor milestones,"Host pays 30% at booking, additional 30% at T-90 and outstanding contracted base fee plus approved extras by T-30","At T-90 and T-30, use cleared eligible guest funds only if contract expressly permits; host pays any shortfall directly by deadline",At booking 31–90 days out collect cumulative 60%; ≤30 days collect 100% of agreed charges; supplier deadlines may require earlier add-on payment,,,,
+Guest payment status,Host reports bookings and room category reservations for inventory; reconcile regularly,"Trembly reconciles guest transactions, balances, guest refunds and category inventory",Single authoritative inventory; no independent double booking,,,,
+Payout,Host retains own guest receipts; no payout from Trembly,"No payout until event ends and all final expenses, refunds, damages and authorized deductions reconciled; no additional management fee for Signature; actual processor fees apply.",Issue final settlement after signoff; contractually approved reserves and processor/legal review needed. Do not charge twice.,,,,
+Host cancellation,"Separate venue contract cancellation/refund terms, not personal guest ticket policy",Same host-to-venue cancellation terms; separately resolve guest refunds and payout liabilities,Use Host Cancellation Draft as proposed separate host policy; legal review and signed event-specific terms required.,,,,
+Guest cancellation,Host administers approved guest terms,Trembly administers approved guest terms as contracted,"Personal retreat example: deposit refundable during initial period then protected, declining refund closer to arrival; not universal host terms",,,,
+Repeat-host membership,"Selective annual commitment, flat fee and agreed preferred pricing only",Same flat fee membership with managed collection if selected,"No profit sharing in current offering; future consideration only. Commitment count, discounts and renewal TBD.",,,,
+Financial gate,All contracted charges settled by T-30; later sales permissible within verified capacity and supplier deadlines,All contracted charges settled by T-30 from eligible receipts or host direct payment; no reliance on uncollected balances,"Late tickets may be sold through event day only if room, meals, staffing and vendor capacity approved; later additions prepaid; guest payments inside guest cutoff in full",,,,
+,,,,,,,
+HOST MILESTONE,STANDARD RULE,SHORT-LEAD / EXCEPTION,PROOF,,,,
+Signing / date reservation,30% of contracted base fee after approved discount paid directly by host,If 31–90 days before arrival collect 60%; if ≤30 days collect full contracted charges,"Signed agreement, receipt and date reservation",,,,
+90 days before arrival,Additional 30% of contracted base fee (60% cumulative),"If already within T-90, collect cumulative amount at signing. Managed cleared guest receipts may offset with signed authorization; host covers shortfall.",Ledger reconciled; funds settled,,,,
+30 days before arrival,Remaining 40% of base plus all outstanding contracted extras and taxes/fees due,No shortfall carried past T-30 under standard policy; supplier-specific earlier obligations respected,Paid-in-full host account and finance signoff,,,,
+Late guest sales,Continue through arrival only within verified room capacity and approved meal/vendor/guest-service deadlines,Guest pays in full inside applicable guest payment cutoff; later additions prepaid and approved,Guest roster and supplier amendments reconciled,,,,
+Managed ticket receipts,Initial host payment direct; subsequent milestones may use eligible cleared guest receipts only under signed contract,"Deduct host payments already received; account for processor fees, refunds, chargebacks and reserves; do not count projected profit or unpaid balances","Separate host invoice, guest ledger and authorized offsets",,,,
+Management fee,Signature includes payment management; no extra admin fee or reduction for opting out,Actual processor charges apply. Experience eligibility not yet confirmed.,Package contract and fee disclosures,,,,
+Membership,Selective repeat-host membership; 2 or 3 annual contracted retreats TBD; date hold still required,No profit share; standard contracted fees and approved discounts,Signed membership agreement and dated bookings,,,,
+,,,,,,,
+EVENT COPY — BASE FEE MILESTONE TRACKER,DUE DATE,BASE DUE,HOST DIRECT PAID,AUTHORIZED CLEARED GUEST OFFSET,REMAINING BASE DUE,PROOF / RECEIPT,STATUS
+Signing,,,,$0.00,,,SET CONTRACT
+T-90,,,,,,,SET CONTRACT
+T-30,,,,,,,SET CONTRACT
+TOTAL BASE,,,$0.00,$0.00,,,SET CONTRACT
+EXTRAS / ADDITIONAL INVOICES,DUE DATE,APPROVED AMOUNT,DIRECT PAID,AUTHORIZED OFFSET,BALANCE,EVIDENCE,STATUS
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+CONTROL,"Use one event copy; record each transaction once. No guest funds against first deposit. All later offsets require contract authorization, cleared receipts net of liabilities and finance approval. Add approved late changes as separate invoices. This tracker does not replace transaction-level accounting.",,,,,,

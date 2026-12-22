@@ -1,0 +1,17 @@
+ENTITY,FIELD,TYPE,REQUIRED,BUSINESS RULE,ACCESS / NOTES
+Room inventory,Cabin ID + room/bed ID,Text ID,Yes,"Every sellable spot maps to a single verified physical bed/room, except mutually exclusive room/cabin bundles",Internal property/admin only
+Room inventory,Accommodation category,Category key,Yes,Cabin/room attributes must substantiate guest-facing category,Internal and category availability counts
+Room inventory,Private/ensuite/bath/bed size/open loft flags,Structured attributes,Yes,Filter matching requires verified characteristics,Admin
+Room inventory,Current status,Available / reserved / assigned / blocked,Yes,Availability decremented upon successfully confirmed reservation/deposit; release per rules,Admin
+Room inventory,Mutually exclusive inventory groups,Linked IDs,If applicable,Selling entire cabin blocks all beds/rooms within it; prevent simultaneous entire cabin and room sale,Critical overbooking control
+Guest booking,Category purchased,Category ID,Yes,"Guaranteed category, not cabin number",Guest
+Guest booking,Deposit and installment schedule,Amounts + dates,Yes,Payment 1 is 30% for installments; all amounts sum exactly; final before cutoff,Guest and finance
+Guest booking,Roommate/travel partner request,Preference,Optional,Do not promise placement; assign by compatibility and purchased inventory,Guest services
+Guest booking,Specific room/cabin assignment,Actual ID,Later,Assign within guaranteed category; hold cabin substitution approvals when not equivalent,Admin
+Guest booking,Guest dietary and accessibility needs,Restricted guest form,Conditional,Collect securely after reservation and share minimum necessary,Role restricted
+Guest booking,Cancellation / transfer record,Event log,When applicable,Do not automatically release bed during unresolved transfer/refund state,Finance + guest services
+Guest booking,Checkout eligibility and purchase policy,Acknowledgement,Yes,Record terms version and timestamp before charge,Merchant of record
+Host pricing,Accommodation tiers + inventory,Editable scenario,If host selling tickets,Host determines ticket prices within property product constraints; sample prices not venue-wide fixed rates,Host + venue coordinator
+Host pricing,Retreat leader economics,Scenario,If host selling tickets,Expected ticket revenue - expenses = modeled leader profit,Host; keep Trembly internal cost private
+Guest booking,Additional bed-sharing attendee,Linked attendee / primary booking ID,Conditional,One bed reservation may include two consenting guests; additional attendee uses no second accommodation inventory but counts toward meal/activity/occupancy totals,"Separate guest identity, dietary and consent record"
+Room inventory,Owner-described double-capable beds,Physical sleep capacity vs standard bed allocations,Yes,Do not automatically double permitted occupancy or sell companion without event-specific capacity approval,Admin

@@ -1,0 +1,10 @@
+EXAMPLE REFUND SCENARIOS,VALUE,NOTES
+Full ticket price,2450,Illustrative
+Paid to date,2450,Change to explore partial-payment edge cases
+30% deposit,735,$735 for sample
+Cooling-off eligible refund,2450,Only where policy's time conditions met
+60+ days (outside cooling-off),1715,"For full-pay sample $1,715"
+31–59 days,1225,"Proposed personal-retreat example only: preserve deposit after refundable window; full-pay example remains $1,225. Exact thresholds and legal review pending."
+0–30 days,0,Legal/contract exceptions may override
+Organizer cancels,2450,Refund payments received by merchant
+WARNING,Illustrative personal retreat policy only. Host-to-venue contract needs separate cancellation/refund schedule.,Do not publish until terms approved.

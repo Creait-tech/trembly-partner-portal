@@ -1,0 +1,43 @@
+STANDARD INVENTORY — ONE PERSON PER BED,Coordinator controls all holds/assignments. No additional bed-sharing or Murphy beds without separate approval. Do not store real guest health/contact/payment records.,,,,,,,,,,,
+CATEGORY ID,CATEGORY,STANDARD FULL CAMPUS,VERIFIED EVENT UNITS,TEMP HOLD,CONFIRMED / ASSIGNED,AVAILABLE,CHECK,,,,,
+AC-01,Shared bedroom · shared bathroom,8,,0,0,,VERIFY,,,,,
+AC-02,Shared bedroom · ensuite bathroom,4,,0,0,,VERIFY,,,,,
+AC-03,Open loft · two-guest cabin,2,,0,0,,VERIFY,,,,,
+AC-04,Small private bedroom,1,,0,0,,VERIFY,,,,,
+AC-05,Private bedroom · shared bathroom,6,,0,0,,VERIFY,,,,,
+AC-06,Private bedroom · king bed,2,,0,0,,VERIFY,,,,,
+AC-07,Private bedroom · ensuite bathroom,2,,0,0,,VERIFY,,,,,
+AC-08,Entire private cabin,3,,0,0,,VERIFY,,,,,
+TOTAL,,28,,0,0,,,,,,,
+Verified event capacity,,All units must be marked Enabled or Excluded after physical and calendar verification,,,,,,,,,,
+Host allocation,Cabin 9 on full-campus retreat; confirm actual contracted allocation separately. Not for sale.,,,,,,,,,,,
+Rooming rules,One provisional unit per standard accommodation reservation; shared room friends request compatible distinct beds. No promise of exact cabin unless contracted; do not record personally identifying sensitive data.,,,,,,,,,,,
+CABIN,ROOM GROUP,UNIT ID,CATEGORY,BED TYPE,BATH / ACCESS,EVENT UNIT STATUS,RESERVATION STATUS,BOOKING REF (ALIAS),HOLD EXPIRES,ROOMMATE REQUEST STATUS,COORDINATOR NOTES,CHECK
+1,Private cabin,C1-AC-08-1,AC-08,Confirm,Not specified,Pending,Available,,,,,REVIEW / OK
+2,Private cabin,C2-AC-08-1,AC-08,Confirm,Not specified,Pending,Available,,,,,REVIEW / OK
+3,"Private room, private bath",C3-AC-07-1,AC-07,Confirm,Private,Pending,Available,,,,,REVIEW / OK
+3,"Private room, shared bath",C3-AC-05-1,AC-05,Confirm,Shared,Pending,Available,,,,,REVIEW / OK
+5,Private bedroom 1,C5-AC-05-1,AC-05,Confirm,One shared cabin bathroom,Pending,Available,,,,,REVIEW / OK
+5,Private bedroom 2,C5-AC-05-2,AC-05,Confirm,One shared cabin bathroom,Pending,Available,,,,,REVIEW / OK
+4,Private ensuite room,C4-AC-07-1,AC-07,King,Attached ensuite,Pending,Available,,,,,REVIEW / OK
+4,Shared bedroom,C4-AC-01-1,AC-01,Full,Hallway shared,Pending,Available,,,,,REVIEW / OK
+4,Shared bedroom,C4-AC-01-2,AC-01,Full,Hallway shared,Pending,Available,,,,,REVIEW / OK
+4,Private room,C4-AC-05-1,AC-05,King,Hallway shared,Pending,Available,,,,,REVIEW / OK
+7,Private rooms (full + queen),C7-AC-05-1,AC-05,Full,Shared category; confirm,Pending,Available,,,,,REVIEW / OK
+7,Private rooms (full + queen),C7-AC-05-2,AC-05,Queen,Shared category; confirm,Pending,Available,,,,,REVIEW / OK
+7,Private king room,C7-AC-06-1,AC-06,King,Shared bathroom,Pending,Available,,,,,REVIEW / OK
+7,Small private room,C7-AC-04-1,AC-04,Full,Confirm / low ceiling,Pending,Available,,,,,REVIEW / OK
+7,Ensuite shared bedroom 1,C7-AC-02-1,AC-02,Full,Attached ensuite,Pending,Available,,,,,REVIEW / OK
+7,Ensuite shared bedroom 1,C7-AC-02-2,AC-02,Full,Attached ensuite,Pending,Available,,,,,REVIEW / OK
+7,Ensuite shared bedroom 2,C7-AC-02-3,AC-02,Full,Attached ensuite,Pending,Available,,,,,REVIEW / OK
+7,Ensuite shared bedroom 2,C7-AC-02-4,AC-02,Full,Attached ensuite,Pending,Available,,,,,REVIEW / OK
+7,Hall bath shared bedroom 1,C7-AC-01-1,AC-01,Full,Hallway shared,Pending,Available,,,,,REVIEW / OK
+7,Hall bath shared bedroom 1,C7-AC-01-2,AC-01,Full,Hallway shared,Pending,Available,,,,,REVIEW / OK
+7,Hall bath shared bedroom 2,C7-AC-01-3,AC-01,Full,Hallway shared,Pending,Available,,,,,REVIEW / OK
+7,Hall bath shared bedroom 2,C7-AC-01-4,AC-01,Full,Hallway shared,Pending,Available,,,,,REVIEW / OK
+11,Private king room,C11-AC-06-1,AC-06,King,Shared bathroom,Pending,Available,,,,,REVIEW / OK
+11,Shared bedroom,C11-AC-01-1,AC-01,Full,Hallway shared,Pending,Available,,,,,REVIEW / OK
+11,Shared bedroom,C11-AC-01-2,AC-01,Full,Hallway shared,Pending,Available,,,,,REVIEW / OK
+10,Open loft — right of stairs,C10-AC-03-1,AC-03,Confirm,"Confirm / open loft, stairs",Pending,Available,,,,,REVIEW / OK
+10,Open loft — left of stairs,C10-AC-03-2,AC-03,Confirm,"Confirm / open loft, stairs",Pending,Available,,,,,REVIEW / OK
+12,Private cabin,C12-AC-08-1,AC-08,Confirm,Not specified,Pending,Available,,,,,REVIEW / OK

@@ -1,0 +1,22 @@
+CATEGORY,CHECK / QUESTION,OWNER,WHEN,PASS STANDARD / PROOF,STATUS,ESCALATION / BACKUP
+Emergency,Named onsite lead + backup and mobile phone coverage verified,Venue Ops,T-14/T-1,Two contacts and reachable numbers,Not started,Emergency services as needed
+Emergency,"Local emergency services address, access gate, maps and emergency vehicle route",Venue Ops,T-14/T-1,Printed/in-phone directions,Not started,Alternative access plan
+Emergency,"Fire safety, extinguishers, exits, occupancy and evacuation assembly spots",Venue Ops,T-14/T-1,Physical inspection / posted instructions,Not started,Close affected space
+Emergency,"Weather alerts, storms, extreme temperatures and mountain road conditions",Coordinator,T-1/daily,Forecast and action triggers assigned,Not started,Move indoors / delay / cancel activity
+Emergency,Power/water/internet outages and guest communication plan,Property Ops,T-14/T-1,Backup instructions and phone numbers,Not started,Suspend unsafe service
+Medical,Who contacts emergency services and who manages an incident,Safety Lead,Before event,Written roles and incident form,Not started,Call emergency services; staff do not exceed qualifications
+Guest needs,"Accessible routes, stairs, lighting, restroom and service accommodations assessed",Guest Services,T-30/T-7,Guest support needs assessed privately,Not started,Alternative accommodation
+Culinary,Allergens and diet requests reconciled with caterer; safe handling plan,Catering Lead,Supplier cutoff/daily,Special meal manifest and caterer confirmation,Not started,Direct guest discussion / alternate safe option
+Culinary,"Food safe temperatures, service and sanitation responsibility confirmed",Catering Lead,Each meal,Qualified provider records/handoff,Not started,Stop unsafe service
+Vendor,Qualifications/licenses/insurance valid and scope/contract approved,Vendor Lead,Before booking/T-7,No expired or unapproved providers,Not started,Do not proceed
+Vendor,"Massage: hygiene, privacy, table condition, permission, professional requirements",Vendor Lead,Before sessions,Service checklist and guest consent,Not started,Pause service
+Vendor,"Yoga: class capacity, safe space, props, facilitator qualifications and opt-outs",Vendor Lead,Before class,Session setup and accessibility,Not started,Modify or cancel class
+Excursion,"Route, distance, headcount, guide, weather, transport, signal and contingency",Coordinator + Guide,Before excursion,Signed excursion plan,Not started,Cancel or switch to indoor
+Grounds,"Water, trail, fire pit and outdoor activity risk, posted rules and weather restrictions",Venue Ops,T-1/daily,Conditions assessed and controls set,Not started,Close unsafe space
+Facilities,Rooms/linens/lighting/plumbing/electrical/doors/paths physically checked,Inspector,T-1,Room readiness pass,Not started,Block/reassign space
+Transport,"Approved provider, driver, passenger counts, access needs and pickup manifest",Coordinator,T-7/day of,Written route and passenger list,Not started,Fallback transfer
+Privacy,"Dietary, emergency and guest room information restricted to necessary team",Admin,Before registration / daily,Access permissions checked,Not started,Remove unauthorized access
+Privacy,Photo opt-out and media reuse permissions clearly enforced,Media Lead,Daily,Consent roster and designated photo areas,Not started,Delete unauthorized image
+Supplies,"First-aid kits, lanterns/flashlights, batteries, guest water and backup contacts ready",Property Ops,T-1,Stock and location known,Not started,Restock before arrival
+Incident,"Written log, severity levels, escalation and notification owners",Safety Lead,Daily,"Every incident has owner, response and follow-up",Not started,Immediate external emergency response if indicated
+Departure,All guests accounted for and cabins released only after guest checkout,Guest Services,Final day,Signed manifest,Not started,Search/contact policy

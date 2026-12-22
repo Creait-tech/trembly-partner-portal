@@ -1,0 +1,11 @@
+ELEMENT,GUEST VIEW,RULE,SOURCE,ACTION / OUTPUT,PRIORITY
+Accommodation selector,"Browse 8 category cards with descriptions, prices and remaining verified spaces","Only offer categories enabled for that retreat; host edits prices, venue controls validated inventory",Accommodation tier + event catalog,Display room-style price differences clearly,MVP
+Privacy filter,Private enclosed bedroom? Yes / Flexible / Shared/open is fine,Filter by true room attributes and category,Room inventory records,Remove mismatches from results,MVP
+Bathroom filter,Ensuite bathroom required? Yes / No / Flexible,Only apply where facilities independently verified,Actual room layout data,Show matching inventory only,MVP
+Entire cabin preference,I want an entire cabin / shared cabin is fine,Entire-cabin purchase locks associated room inventory,Physical cabin bundle relationships,Protect availability,MVP
+Category reservation,"Select tier, choose payment option and pay deposit/full",Atomically hold inventory before payment and confirm once successful; release abandoned holds; concurrency safe,Live checkout reservation state,Reserved tier plus receipt; not cabin number,MVP
+Status chips,Available / Limited / Full / Waitlist,"Based on verified paid reservations, active holds, and cross-tier room bundles; never guessed",Inventory service,Block fully booked categories,MVP
+Roommate request,Want to share with a particular friend? Enter their name or booking reference,Mutual agreement and compatible purchase required; no guarantee until assigned,Guest registration preferences,Create guest-services matching task,MVP
+Room allocation panel,Your room details will be confirmed closer to arrival,Don't disclose other guests' information or guarantee a particular numbered cabin,Private assignment record,Send approved prearrival confirmation,MVP
+Host pricing controls,Set per-category ticket prices and model revenue by occupancy scenario,Never use sample 2027 values as mandatory venue-wide prices,Host approved ticket-tier setup,Sticky projected gross revenue/profit refresh,MVP
+Inventory audit gate,"Before selling, verify each physical bed, bathroom, cabin bundle, and category count",Current 28 is preliminary; no checkout without verified capacity,Property inventory register,Block launch if incomplete,MVP

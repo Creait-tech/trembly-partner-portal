@@ -1,0 +1,25 @@
+DAY TYPE,TIME,VENUE ANCHOR / TASK,TEAM OWNER,LOCATION,SUPPLIER / CONTACT,EXPECTED GUESTS,EQUIPMENT / SETUP,DIET / SAFETY CHECK,BACKUP / RESPONSE,STATUS,NOTES
+T-1,Before arrival,"Final property walkthrough; cabins, signage, lights, keys, water, accessibility and cleaning signed",Property Ops,Cabins + grounds,,,Checklists,Any blocked room?,Assign maintenance / alternate room,Not started,
+T-1,Before arrival,"Test AV, catering space, session materials, photo consent/QR, communications and emergency contact chain",Coordinator,Meeting spaces,,,"AV, forms",Emergency contacts verified,Printed backup itinerary,Not started,
+FIRST DAY,8:00–9:00 AM,"Check-in team/vendor briefing, confirm rooms, parking, luggage flow",Coordinator,Arrival area,,,"Roster, maps",Late arrivals / access,On-call guest services,Not started,
+FIRST DAY,9:00–11:00 AM,"Host check-in, verify rooms and payment status; do not disclose guest-sensitive records",Guest Services,Check-in desk,,,Rooming list,Accessibility assistance,Late guest contact,Not started,
+FIRST DAY,11:00 AM–12:00 PM,"Guest settle-in, safety orientation, orientation/map, water and rest",Guest Services,Cabins / common,,,Signage,Footpaths and emergency contacts,Private check-in help,Not started,
+FIRST DAY,12:00–1:00 PM,"Light arrival lunch, verified dietary accommodations",Caterer + Coordinator,Dining area,,,Serviceware,Allergy/serving handoff,Caterer backup,Not started,Default catered window; use approved requested time in event-specific copy. Self-catered Gathering: N/A.
+FIRST DAY,1:00–5:30 PM,"Host-programmed sessions, breaks or free time — never mandatory template content",Host + Providers,Selected spaces,,,Session gear,Consent/capacity/weather,Rest/alternative activity,Not started,
+FIRST DAY,6:00–7:00 PM,Dinner and dietary check,Caterer,Dining area,,,Service setup,Special meals acknowledged,Fallback meal,Not started,Default catered window; use approved requested time in event-specific copy. Self-catered Gathering: N/A.
+FIRST DAY,Evening,Optional program or free time; brief for next morning,Host,Selected space,,,Varies,Quiet hours/lighting,Rest,Not started,
+MIDDLE DAY,6:00–7:00 AM,Optional yoga/program — not a required event,Host + Provider,Chosen space,,,Mats if verified,Accessibility/weather,Indoor or no session,Not started,
+MIDDLE DAY,7:30–9:00 AM,Breakfast,Caterer,Dining area,,,Serviceware,Special meals,Fallback,Not started,Default catered window; use approved requested time in event-specific copy. Self-catered Gathering: N/A.
+MIDDLE DAY,9:00 AM–12:00 PM,Flexible programming / rest; check vendor and gear availability,Host + Coordinator,Selected spaces,,,Varies,Guest needs,Free time,Not started,
+MIDDLE DAY,12:00–1:00 PM,Regular lunch,Caterer,Dining area,,,Serviceware,Special meals,Fallback,Not started,Default catered window; use approved requested time in event-specific copy. Self-catered Gathering: N/A.
+MIDDLE DAY,1:00–6:00 PM,"Host programming, excursions, transitions and downtime",Host + Providers,On/offsite,,,Varies,"Headcount, transport, emergencies",Weather alternate,Not started,
+MIDDLE DAY,6:00–7:00 PM,Dinner,Caterer,Dining area,,,Serviceware,Special meals,Fallback,Not started,Default catered window; use approved requested time in event-specific copy. Self-catered Gathering: N/A.
+MIDDLE DAY,Evening,"Optional evening program, free time, guest support",Host + Guest Services,Selected spaces,,,Varies,Lighting/quiet hours,Rest,Not started,
+FINAL DAY,7:30–9:00 AM,Breakfast and final meal count,Caterer,Dining area,,,Serviceware,Allergy handoff,Fallback,Not started,Default catered window; use approved requested time in event-specific copy. Self-catered Gathering: N/A.
+FINAL DAY,9:00–11:00 AM,"Optional final session, group photo where consented, short voluntary feedback",Host + Guest Services,Selected space,,,QR + camera,Privacy and opt-outs,Paper feedback / no photo,Not started,
+FINAL DAY,11:00 AM–12:00 PM,"Closing, guest travel checks, luggage/room clear reminders",Coordinator,Common space,,,Shuttle roster,Guest support/transport,Follow-up taxi,Not started,
+FINAL DAY,12:00–1:00 PM,Light departure lunch; check final dietary needs,Caterer,Dining area,,,Serviceware,Special meals,Fallback,Not started,Default catered window; use approved requested time in event-specific copy. Self-catered Gathering: N/A.
+FINAL DAY,1:00 PM,Checkout and shuttle departures; confirm all guests accounted for,Guest Services + Transport,Exit area,,,Guest manifest,Missing guest / support needs,Incident escalation,Not started,
+POST DEPARTURE,After 1:00 PM,"Lost item sweep, timestamped property condition photos, handoff to cleaning",Inspector,All rented cabins,,,Room photo list,Guest property protection,Secure lost-item lockup,Not started,
+POST DEPARTURE,Cleaning window,Turno/vendor cleaning by cabin; restock and linens,Cleaning Lead,Rented cabins,,,Visual work standards,Quality / capacity,Overflow cleaners,Not started,
+POST DEPARTURE,Before next arrival,"Independent inspection with after photos, rework/block failures, reopen inventory",Inspector,Rented cabins,,,Checklist,Fire/electrical/plumbing basic check,Block failed room,Not started,
