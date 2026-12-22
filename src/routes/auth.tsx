@@ -1,297 +1,334 @@
-import { useState } from "react";
-import { createFileRoute, useRouter, useNavigate, Link } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Mountain, Loader2, Sparkles } from "lucide-react";
+import { Mountain, Loader2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Trembly Bald Host Success Portal" },
+      { title: "Sign in — Trembly Bald Partner Portal" },
       {
         name: "description",
-        content: "Secure access to the Trembly Bald retreat planning portal.",
+        content: "One sign-in for Trembly Bald retreat hosts, co-hosts, vendors and crew.",
       },
-      { property: "og:title", content: "Sign in — Trembly Bald Host Success Portal" },
+      { property: "og:title", content: "Sign in — Trembly Bald Partner Portal" },
       {
         property: "og:description",
-        content: "Secure access to the Trembly Bald retreat planning portal.",
+        content: "One sign-in for Trembly Bald retreat hosts, co-hosts, vendors and crew.",
       },
     ],
   }),
   component: AuthPage,
 });
 
+type Notice = { title: string; body: string } | null;
+
 function AuthPage() {
   const navigate = useNavigate();
-  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [resetSent, setResetSent] = useState(false);
-  const [demoLoading, setDemoLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
+  // True while the person is choosing a new password after following a reset link.
+  const [recovering, setRecovering] = useState(false);
 
-  const DEMO_EMAIL = "demo@tremblybald.preview";
-  const DEMO_PASSWORD = "Preview2026!";
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
 
-  async function handleDemoLogin() {
-    setDemoLoading(true);
-    // Try signing in first; if the account doesn't exist yet, sign it up.
-    let { error } = await supabase.auth.signInWithPassword({
-      email: DEMO_EMAIL,
-      password: DEMO_PASSWORD,
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
     });
-    if (error) {
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: DEMO_EMAIL,
-        password: DEMO_PASSWORD,
-        options: { data: { full_name: "Preview Demo Admin" } },
+    if (typeof window !== "undefined" && window.location.hash.includes("type=recovery")) {
+      setRecovering(true);
+    }
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  // Already signed in (or just followed an emailed link): go straight in.
+  useEffect(() => {
+    if (!authLoading && user && !recovering) void navigate({ to: "/" });
+  }, [authLoading, user, recovering, navigate]);
+
+  async function run(action: () => Promise<{ error: { message: string } | null }>) {
+    setBusy(true);
+    try {
+      const { error } = await action();
+      if (error) {
+        toast.error(error.message);
+        return false;
+      }
+      return true;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSignIn(e: FormEvent) {
+    e.preventDefault();
+    await run(() => supabase.auth.signInWithPassword({ email: email.trim(), password }));
+  }
+
+  async function handleEmailLink() {
+    if (!email.trim()) {
+      toast.error("Enter your email first.");
+      return;
+    }
+    const ok = await run(() =>
+      supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: { shouldCreateUser: false, emailRedirectTo: `${origin}/auth` },
+      }),
+    );
+    if (ok) {
+      setNotice({
+        title: "Check your email",
+        body: `If ${email.trim()} has an account, a sign-in link is on its way. It works once and expires in an hour.`,
       });
-      if (signUpError) {
-        setDemoLoading(false);
-        toast.error(signUpError.message);
-        return;
-      }
-      if (!data.session) {
-        // Email confirmation may be required — retry sign-in after a brief moment.
-        await new Promise((r) => setTimeout(r, 800));
-        const { error: retryError } = await supabase.auth.signInWithPassword({
-          email: DEMO_EMAIL,
-          password: DEMO_PASSWORD,
-        });
-        error = retryError;
-      }
     }
-    if (error) {
-      setDemoLoading(false);
-      toast.error(error.message);
-      return;
-    }
-    // Ensure the demo account has the admin role for the preview.
-    await supabase.rpc("grant_demo_admin");
-    toast.success("Signed in as demo admin.");
-    navigate({ to: "/" });
   }
 
-  async function handleSignIn(e: React.FormEvent) {
+  async function handleSignUp(e: FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    navigate({ to: "/" });
-  }
-
-  async function handleSignUp(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
+    setBusy(true);
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
-      options: { data: { full_name: fullName } },
+      options: { data: { full_name: fullName.trim() }, emailRedirectTo: `${origin}/auth` },
     });
-    setLoading(false);
+    setBusy(false);
     if (error) {
       toast.error(error.message);
       return;
     }
-    if (data.session) {
-      navigate({ to: "/" });
-    } else {
-      toast.success("Account created. Check your email to confirm, then sign in.");
-      router.invalidate();
+    if (!data.session) {
+      setNotice({
+        title: "Confirm your email",
+        body: `We sent a confirmation link to ${email.trim()}. Open it to finish creating your account, then come back here to sign in.`,
+      });
     }
   }
 
-  async function handleReset(e: React.FormEvent) {
+  async function handleReset(e: FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined;
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      ...(redirectTo ? { redirectTo } : {}),
-    });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
+    const ok = await run(() =>
+      supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${origin}/auth` }),
+    );
+    if (ok) {
+      setNotice({
+        title: "Check your email",
+        body: `If ${email.trim()} has an account, a link to choose a new password is on its way.`,
+      });
     }
-    setResetSent(true);
-    toast.success("Password reset link sent — check your email.");
+  }
+
+  async function handleNewPassword(e: FormEvent) {
+    e.preventDefault();
+    const ok = await run(() => supabase.auth.updateUser({ password }));
+    if (ok) {
+      toast.success("Password updated.");
+      setRecovering(false);
+      void navigate({ to: "/" });
+    }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-forest to-[oklch(0.18_0.04_152)] px-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-forest to-[oklch(0.18_0.04_152)] px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-terracotta text-white shadow-lg">
             <Mountain className="h-7 w-7" />
           </div>
           <h1 className="font-display text-2xl font-semibold text-cream">Trembly Bald</h1>
-          <p className="text-sm text-cream/70">Host Success Portal</p>
+          <p className="text-sm text-cream/70">Partner Portal</p>
         </div>
 
         <Card className="border-0 shadow-2xl">
-          <CardHeader>
-            <CardTitle className="text-foreground">Welcome</CardTitle>
-            <CardDescription>Sign in to your retreat planning workspace.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Tabs defaultValue="signin">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="signin">Sign in</TabsTrigger>
-                <TabsTrigger value="signup">Create account</TabsTrigger>
-                <TabsTrigger value="reset">Reset password</TabsTrigger>
-              </TabsList>
-              <TabsContent value="signin">
-                <form onSubmit={handleSignIn} className="space-y-4 pt-2">
+          {recovering ? (
+            <>
+              <CardHeader>
+                <CardTitle className="text-foreground">Choose a new password</CardTitle>
+                <CardDescription>Then you will be signed in.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleNewPassword} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="si-email">Email</Label>
+                    <Label htmlFor="np-pass">New password</Label>
                     <Input
-                      id="si-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="si-pass">Password</Label>
-                    <Input
-                      id="si-pass"
+                      id="np-pass"
                       type="password"
                       required
+                      minLength={8}
+                      autoComplete="new-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
+                      placeholder="At least 8 characters"
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Sign in
+                  <Button type="submit" className="w-full" disabled={busy}>
+                    {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Save password
                   </Button>
                 </form>
-              </TabsContent>
-              <TabsContent value="signup">
-                <form onSubmit={handleSignUp} className="space-y-4 pt-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="su-name">Full name</Label>
-                    <Input
-                      id="su-name"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Your name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="su-email">Email</Label>
-                    <Input
-                      id="su-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="su-pass">Password</Label>
-                    <Input
-                      id="su-pass"
-                      type="password"
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="At least 6 characters"
-                    />
-                  </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Create account
-                  </Button>
-                </form>
-              </TabsContent>
-              <TabsContent value="reset">
-                {resetSent ? (
-                  <div className="space-y-4 pt-2 text-center">
-                    <p className="text-sm text-muted-foreground">
-                      Password reset link sent. Check your email at{" "}
-                      <span className="font-medium text-foreground">{email}</span> for instructions
-                      to reset your password.
-                    </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="w-full"
-                      onClick={() => {
-                        setResetSent(false);
-                        setEmail("");
-                      }}
-                    >
-                      Send another link
-                    </Button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleReset} className="space-y-4 pt-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="rs-email">Email</Label>
-                      <Input
-                        id="rs-email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@example.com"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        We'll send a secure link to reset your password.
-                      </p>
-                    </div>
-                    <Button type="submit" className="w-full" disabled={loading}>
-                      {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      Send reset link
-                    </Button>
-                  </form>
-                )}
-              </TabsContent>
-            </Tabs>
-            <div className="mt-5 rounded-lg border border-dashed border-border/60 bg-muted/40 p-4 text-center">
-              <p className="mb-3 text-xs text-muted-foreground">
-                Just exploring? Skip sign-up and preview the full portal as a demo admin.
-              </p>
-              <Button
-                type="button"
-                variant="secondary"
-                className="w-full"
-                disabled={demoLoading}
-                onClick={handleDemoLogin}
-              >
-                {demoLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Sparkles className="mr-2 h-4 w-4" />
-                )}
-                Preview as demo admin
+              </CardContent>
+            </>
+          ) : notice ? (
+            <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <MailCheck className="h-6 w-6" />
+              </div>
+              <div>
+                <h2 className="font-display text-xl text-foreground">{notice.title}</h2>
+                <p className="mt-2 text-sm text-muted-foreground">{notice.body}</p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Nothing after a few minutes? Check spam, then try again.
+                </p>
+              </div>
+              <Button variant="outline" onClick={() => setNotice(null)}>
+                Back to sign in
               </Button>
-              <p className="mt-2 text-[11px] text-muted-foreground/70">
-                Creates a temporary admin account for this preview only.
-              </p>
-            </div>
-          </CardContent>
+            </CardContent>
+          ) : (
+            <>
+              <CardHeader>
+                <CardTitle className="text-foreground">Welcome</CardTitle>
+                <CardDescription>
+                  One sign-in for retreat hosts, co-hosts, vendors and crew.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Tabs defaultValue="signin">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="signin">Sign in</TabsTrigger>
+                    <TabsTrigger value="signup">Create account</TabsTrigger>
+                    <TabsTrigger value="reset">Forgot password</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="signin">
+                    <form onSubmit={handleSignIn} className="space-y-4 pt-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="si-email">Email</Label>
+                        <Input
+                          id="si-email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="you@example.com"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="si-pass">Password</Label>
+                        <Input
+                          id="si-pass"
+                          type="password"
+                          required
+                          autoComplete="current-password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                        />
+                      </div>
+                      <Button type="submit" className="w-full" disabled={busy}>
+                        {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Sign in
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="w-full"
+                        disabled={busy}
+                        onClick={handleEmailLink}
+                      >
+                        Email me a sign-in link instead
+                      </Button>
+                    </form>
+                  </TabsContent>
+                  <TabsContent value="signup">
+                    <form onSubmit={handleSignUp} className="space-y-4 pt-2">
+                      <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+                        Invited by the Trembly Bald team? Use the email your invite was sent to and
+                        your retreat or crew tools will be waiting. Vendors and co-hosts can apply
+                        right after creating an account.
+                      </p>
+                      <div className="space-y-2">
+                        <Label htmlFor="su-name">Full name</Label>
+                        <Input
+                          id="su-name"
+                          required
+                          autoComplete="name"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="su-email">Email</Label>
+                        <Input
+                          id="su-email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="you@example.com"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="su-pass">Password</Label>
+                        <Input
+                          id="su-pass"
+                          type="password"
+                          required
+                          minLength={8}
+                          autoComplete="new-password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="At least 8 characters"
+                        />
+                      </div>
+                      <Button type="submit" className="w-full" disabled={busy}>
+                        {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Create account
+                      </Button>
+                    </form>
+                  </TabsContent>
+                  <TabsContent value="reset">
+                    <form onSubmit={handleReset} className="space-y-4 pt-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="rs-email">Email</Label>
+                        <Input
+                          id="rs-email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="you@example.com"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          We will email you a link to choose a new password.
+                        </p>
+                      </div>
+                      <Button type="submit" className="w-full" disabled={busy}>
+                        {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Send link
+                      </Button>
+                    </form>
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </>
+          )}
         </Card>
         <p className="mt-6 text-center text-xs text-cream/50">
-          New accounts are assigned a host role by an administrator after sign-up.
+          Trouble signing in? Reply to any email from the Trembly Bald team and we will help.
         </p>
       </div>
     </div>

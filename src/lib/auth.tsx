@@ -1,17 +1,25 @@
 // Auth context + hook for the Trembly Bald portal.
-// Wraps the Cloud (Supabase) browser client and exposes the session, profile, and roles.
+// Wraps the Cloud (Supabase) browser client and exposes the session and roles.
 //
-// PREVIEW MODE: auth is temporarily bypassed. When there is no signed-in user
-// we silently auto-sign-in a preview admin so the app loads straight onto the
-// dashboard with working data. The sign-in screen will be re-enabled as the
-// final pre-launch step.
+// One login for everyone: hosts, co-hosts, vendors, cleaners, referral partners and the
+// Trembly Bald team. What a person can see comes from their roles, which are only ever
+// granted on the server: by an invite (claimed on sign-in) or by an approved application.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { isMockPath } from "@/lib/mock/paths";
+import { db } from "@/lib/db";
 
 export type AppRole =
-  "host" | "coordinator" | "admin" | "finance" | "property_ops" | "guest_services";
+  | "host"
+  | "coordinator"
+  | "admin"
+  | "finance"
+  | "property_ops"
+  | "guest_services"
+  | "vendor"
+  | "cohost"
+  | "cleaner"
+  | "affiliate";
 
 export interface AuthState {
   user: User | null;
@@ -24,12 +32,11 @@ export interface AuthState {
 interface AuthContextValue extends AuthState {
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
+  hasRole: (...roles: AppRole[]) => boolean;
+  isStaff: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-const PREVIEW_EMAIL = "demo@tremblybald.preview";
-const PREVIEW_PASSWORD = "Preview2026!";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -41,69 +48,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRoles([]);
       return;
     }
-    const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-    setRoles(data?.map((r) => r.role as AppRole) ?? []);
-  }
-
-  // Silently sign in the preview admin so the app boots straight into the
-  // dashboard with a working session (RLS needs a real session).
-  async function ensurePreviewSession() {
-    const { data } = await supabase.auth.signInWithPassword({
-      email: PREVIEW_EMAIL,
-      password: PREVIEW_PASSWORD,
-    });
-    if (!data.session) {
-      const { data: signUp } = await supabase.auth.signUp({
-        email: PREVIEW_EMAIL,
-        password: PREVIEW_PASSWORD,
-        options: { data: { full_name: "Preview Admin" } },
-      });
-      if (signUp.session) {
-        await supabase.rpc("grant_demo_admin");
-        return signUp.session;
-      }
-      // Retry sign-in after sign-up if no session came back.
-      const retry = await supabase.auth.signInWithPassword({
-        email: PREVIEW_EMAIL,
-        password: PREVIEW_PASSWORD,
-      });
-      if (retry.data.session) await supabase.rpc("grant_demo_admin");
-      return retry.data.session ?? null;
+    // Pick up any invite waiting for this email before reading roles. Failing here must
+    // never block sign-in, so errors are ignored and the roles query still runs.
+    try {
+      await db.rpc("claim_my_invites");
+    } catch {
+      /* ignore */
     }
-    return data.session;
+    const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    setRoles((data?.map((r) => r.role as AppRole) ?? []) as AppRole[]);
   }
 
   useEffect(() => {
     let mounted = true;
     supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return;
-      let active = data.session;
-      // Staff Preview (/mock) never triggers the preview account sign-in.
-      if (!active && !isMockPath(window.location.pathname)) {
-        active = await ensurePreviewSession();
-      }
-      setSession(active);
-      await loadRoles(active?.user?.id);
-      setLoading(false);
+      setSession(data.session);
+      await loadRoles(data.session?.user?.id);
+      if (mounted) setLoading(false);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (!mounted) return;
       setSession(newSession);
-      await loadRoles(newSession?.user?.id);
+      if (event === "TOKEN_REFRESHED") return;
+      // Supabase warns against awaiting other client calls inside this callback.
+      setTimeout(() => {
+        if (mounted) void loadRoles(newSession?.user?.id);
+      }, 0);
     });
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   const value = useMemo<AuthContextValue>(() => {
     const user = session?.user ?? null;
     const fullName =
-      (user?.user_metadata?.["full_name"] as string) ??
-      (user?.email ? user.email.split("@")[0] : null);
+      (user?.user_metadata?.["full_name"] as string | undefined) ||
+      (user?.email ? (user.email.split("@")[0] ?? null) : null);
     return {
       user,
       session,
       roles,
       loading,
       fullName,
+      hasRole: (...wanted) => wanted.some((r) => roles.includes(r)),
+      isStaff: roles.includes("admin") || roles.includes("coordinator"),
       signOut: async () => {
         await supabase.auth.signOut();
         setSession(null);
@@ -126,13 +117,32 @@ export function useAuth() {
   return ctx;
 }
 
-/** Primary role for nav/dashboard rendering (admin > coordinator > host > staff). */
+/** Primary role for the dashboard and the label under the person's name. */
 export function primaryRole(roles: AppRole[]): AppRole | null {
-  if (roles.includes("admin")) return "admin";
-  if (roles.includes("coordinator")) return "coordinator";
-  if (roles.includes("host")) return "host";
-  if (roles.includes("finance")) return "finance";
-  if (roles.includes("property_ops")) return "property_ops";
-  if (roles.includes("guest_services")) return "guest_services";
-  return null;
+  const order: AppRole[] = [
+    "admin",
+    "coordinator",
+    "host",
+    "cohost",
+    "vendor",
+    "cleaner",
+    "finance",
+    "property_ops",
+    "guest_services",
+    "affiliate",
+  ];
+  return order.find((r) => roles.includes(r)) ?? null;
 }
+
+export const ROLE_LABELS: Record<AppRole, string> = {
+  admin: "Admin",
+  coordinator: "Coordinator",
+  host: "Retreat host",
+  cohost: "Co-host",
+  vendor: "Vendor partner",
+  cleaner: "Cleaning crew",
+  finance: "Finance",
+  property_ops: "Property operations",
+  guest_services: "Guest services",
+  affiliate: "Referral partner",
+};

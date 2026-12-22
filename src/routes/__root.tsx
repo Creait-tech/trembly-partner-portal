@@ -16,6 +16,8 @@ import { reportVibeError } from "../lib/vibe-error-reporting";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
 import { isMockPath } from "@/lib/mock/paths";
+import { isPublicPath } from "@/lib/nav";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -83,11 +85,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "AI Studio App" },
-      { name: "description", content: "AI Studio Generated Project" },
-      { name: "author", content: "AI Studio" },
-      { property: "og:title", content: "AI Studio App" },
-      { property: "og:description", content: "AI Studio Generated Project" },
+      { title: "Trembly Bald Partner Portal" },
+      { name: "description", content: "One sign-in for Trembly Bald retreat hosts, co-hosts, vendors and crew." },
+      { name: "author", content: "The Trembly Bald team" },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Trembly Bald Partner Portal" },
+      { property: "og:description", content: "One sign-in for Trembly Bald retreat hosts, co-hosts, vendors and crew." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -131,17 +134,30 @@ function RootComponent() {
 }
 
 function AuthenticatedShell() {
-  const { loading } = useAuth();
+  const { loading, user } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const router = useRouter();
+  const needsSignIn = !loading && !user && !isPublicPath(pathname) && !isMockPath(pathname);
+
+  useEffect(() => {
+    if (needsSignIn) void router.navigate({ to: "/auth" });
+  }, [needsSignIn, router]);
+
   // Staff Preview renders outside the production shell so no production navigation,
   // admin links, or live session state can appear inside a mock persona.
   if (isMockPath(pathname)) {
     return <Outlet />;
   }
-  // PREVIEW MODE: auth is bypassed — always render the app shell. The
-  // AuthProvider silently signs in a preview admin so the data layer has a
-  // working session. The sign-in screen will be re-enabled at launch.
-  if (loading) {
+  // Sign-in and the guest registration link stand alone, with no sidebar.
+  if (isPublicPath(pathname)) {
+    return (
+      <>
+        <Outlet />
+        <Toaster position="top-right" richColors />
+      </>
+    );
+  }
+  if (loading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="h-8 w-8 animate-pulse rounded-full bg-primary/20" />
@@ -151,6 +167,7 @@ function AuthenticatedShell() {
   return (
     <AppShell>
       <Outlet />
+      <Toaster position="top-right" richColors />
     </AppShell>
   );
 }
