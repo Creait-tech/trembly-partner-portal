@@ -22,6 +22,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { VENUE_OPTIONS, dollars, estimateVenue, type VenueOptionId } from "@/lib/rate-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Check,
@@ -95,15 +97,11 @@ function BuildPage() {
   const chargeableDays = calcChargeableDays(nights);
   const diners = payingGuests + hosts + staff;
 
-  // Venue fee
+  // Venue: priced from the approved rate card (nightly rates, cleaning, taxes).
+  const [venueOptionId, setVenueOptionId] = useState<VenueOptionId>("full_campus");
   const venue = useMemo(
-    () =>
-      calcVenueFee({
-        arrivalDate: arrivalDate || "2026-01-01",
-        departureDate: departureDate || "2026-01-03",
-        discountPercent: 0,
-      }),
-    [arrivalDate, departureDate],
+    () => estimateVenue(venueOptionId, arrivalDate || null, departureDate || null, payingGuests + hosts + staff),
+    [venueOptionId, arrivalDate, departureDate, payingGuests, hosts, staff],
   );
 
   // Catering
@@ -124,7 +122,7 @@ function BuildPage() {
   const hasUnpriced = selected.some((s) => s.isUnpriced);
 
   // Grand total
-  const venueCents = nights >= 2 ? venue.discountedFeeCents : 0;
+  const venueCents = nights >= 2 && venue ? venue.totalCents : 0;
   const cateringCents = cateringResult?.totalCents ?? 0;
   const estimatedTotal = venueCents + cateringCents + servicesTotal;
   const costPerGuest = payingGuests > 0 ? Math.round(estimatedTotal / payingGuests) : 0;
@@ -243,10 +241,27 @@ function BuildPage() {
                   />
                 </div>
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="venue-option">Venue option</Label>
+                <Select value={venueOptionId} onValueChange={(v) => setVenueOptionId(v as VenueOptionId)}>
+                  <SelectTrigger id="venue-option">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {VENUE_OPTIONS.map((o) => (
+                      <SelectItem key={o.id} value={o.id}>
+                        {o.name} · {dollars(o.weeknightCents)} Sun to Thu, {dollars(o.weekendCents)} Fri and Sat
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               {nights > 0 && (
                 <div className="flex flex-wrap gap-3 text-sm">
                   <Badge variant="secondary">{nights} nights</Badge>
-                  <Badge variant="secondary">{chargeableDays} chargeable days</Badge>
+                  {venue && venue.weekendNights > 0 && (
+                    <Badge variant="secondary">{venue.weekendNights} at the Friday and Saturday rate</Badge>
+                  )}
                   {!minDurationMet && (
                     <Badge variant="outline" className="border-burnt text-burnt">
                       Minimum 2 nights required
@@ -641,9 +656,9 @@ function BuildPage() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <SummaryRow
-                label="Base venue fee"
+                label={venue ? venue.option.name : "Venue"}
                 value={nights >= 2 ? formatCents(venueCents) : "—"}
-                sub={nights > 0 ? `${chargeableDays} days × $5,000` : undefined}
+                sub={venue && nights > 0 ? `${nights} nights, with cleaning and taxes` : undefined}
               />
               <SummaryRow
                 label="Dining"

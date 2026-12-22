@@ -20,6 +20,7 @@ import { Route as DesignRouteImport } from './routes/design'
 import { Route as GuestsRouteImport } from './routes/guests'
 import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as MarketingRouteImport } from './routes/marketing'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MockRouteImport } from './routes/mock'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SimulatorRouteImport } from './routes/simulator'
@@ -89,6 +90,11 @@ const JourneyRoute = JourneyRouteImport.update({
 const MarketingRoute = MarketingRouteImport.update({
   id: '/marketing',
   path: '/marketing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MockRoute = MockRouteImport.update({
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/guests': typeof GuestsRoute
   '/journey': typeof JourneyRoute
   '/marketing': typeof MarketingRoute
+  '/messages': typeof MessagesRoute
   '/mock': typeof MockRouteWithChildren
   '/resources': typeof ResourcesRoute
   '/simulator': typeof SimulatorRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/guests': typeof GuestsRoute
   '/journey': typeof JourneyRoute
   '/marketing': typeof MarketingRoute
+  '/messages': typeof MessagesRoute
   '/resources': typeof ResourcesRoute
   '/simulator': typeof SimulatorRoute
   '/mock/admin': typeof MockAdminRoute
@@ -235,6 +243,7 @@ export interface FileRoutesById {
   '/guests': typeof GuestsRoute
   '/journey': typeof JourneyRoute
   '/marketing': typeof MarketingRoute
+  '/messages': typeof MessagesRoute
   '/mock': typeof MockRouteWithChildren
   '/resources': typeof ResourcesRoute
   '/simulator': typeof SimulatorRoute
@@ -265,6 +274,7 @@ export interface FileRouteTypes {
     | '/guests'
     | '/journey'
     | '/marketing'
+    | '/messages'
     | '/mock'
     | '/resources'
     | '/simulator'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/guests'
     | '/journey'
     | '/marketing'
+    | '/messages'
     | '/resources'
     | '/simulator'
     | '/mock/admin'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/guests'
     | '/journey'
     | '/marketing'
+    | '/messages'
     | '/mock'
     | '/resources'
     | '/simulator'
@@ -349,6 +361,7 @@ export interface RootRouteChildren {
   GuestsRoute: typeof GuestsRoute
   JourneyRoute: typeof JourneyRoute
   MarketingRoute: typeof MarketingRoute
+  MessagesRoute: typeof MessagesRoute
   MockRoute: typeof MockRouteWithChildren
   ResourcesRoute: typeof ResourcesRoute
   SimulatorRoute: typeof SimulatorRoute
@@ -432,6 +445,13 @@ declare module '@tanstack/react-router' {
       path: '/marketing'
       fullPath: '/marketing'
       preLoaderRoute: typeof MarketingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mock': {
@@ -584,6 +604,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuestsRoute: GuestsRoute,
   JourneyRoute: JourneyRoute,
   MarketingRoute: MarketingRoute,
+  MessagesRoute: MessagesRoute,
   MockRoute: MockRouteWithChildren,
   ResourcesRoute: ResourcesRoute,
   SimulatorRoute: SimulatorRoute,
