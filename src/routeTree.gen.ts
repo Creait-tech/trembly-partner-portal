@@ -34,6 +34,7 @@ import { Route as MockJourneyRouteImport } from './routes/mock.journey'
 import { Route as MockMessagesRouteImport } from './routes/mock.messages'
 import { Route as MockResourcesRouteImport } from './routes/mock.resources'
 import { Route as MockSimulatorRouteImport } from './routes/mock.simulator'
+import { Route as RegisterTokenRouteImport } from './routes/register.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -160,6 +161,11 @@ const MockSimulatorRoute = MockSimulatorRouteImport.update({
   path: '/simulator',
   getParentRoute: () => MockRoute,
 } as any)
+const RegisterTokenRoute = RegisterTokenRouteImport.update({
+  id: '/register/$token',
+  path: '/register/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/mock/messages': typeof MockMessagesRoute
   '/mock/resources': typeof MockResourcesRoute
   '/mock/simulator': typeof MockSimulatorRoute
+  '/register/$token': typeof RegisterTokenRoute
   '/mock/': typeof MockIndexRoute
 }
 export interface FileRoutesByTo {
@@ -212,6 +219,7 @@ export interface FileRoutesByTo {
   '/mock/messages': typeof MockMessagesRoute
   '/mock/resources': typeof MockResourcesRoute
   '/mock/simulator': typeof MockSimulatorRoute
+  '/register/$token': typeof RegisterTokenRoute
   '/mock': typeof MockIndexRoute
 }
 export interface FileRoutesById {
@@ -240,6 +248,7 @@ export interface FileRoutesById {
   '/mock/messages': typeof MockMessagesRoute
   '/mock/resources': typeof MockResourcesRoute
   '/mock/simulator': typeof MockSimulatorRoute
+  '/register/$token': typeof RegisterTokenRoute
   '/mock/': typeof MockIndexRoute
 }
 export interface FileRouteTypes {
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/mock/messages'
     | '/mock/resources'
     | '/mock/simulator'
+    | '/register/$token'
     | '/mock/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/mock/messages'
     | '/mock/resources'
     | '/mock/simulator'
+    | '/register/$token'
     | '/mock'
   id:
     | '__root__'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/mock/messages'
     | '/mock/resources'
     | '/mock/simulator'
+    | '/register/$token'
     | '/mock/'
   fileRoutesById: FileRoutesById
 }
@@ -340,6 +352,7 @@ export interface RootRouteChildren {
   MockRoute: typeof MockRouteWithChildren
   ResourcesRoute: typeof ResourcesRoute
   SimulatorRoute: typeof SimulatorRoute
+  RegisterTokenRoute: typeof RegisterTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -519,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MockSimulatorRouteImport
       parentRoute: typeof MockRoute
     }
+    '/register/$token': {
+      id: '/register/$token'
+      path: '/register/$token'
+      fullPath: '/register/$token'
+      preLoaderRoute: typeof RegisterTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -567,6 +587,7 @@ const rootRouteChildren: RootRouteChildren = {
   MockRoute: MockRouteWithChildren,
   ResourcesRoute: ResourcesRoute,
   SimulatorRoute: SimulatorRoute,
+  RegisterTokenRoute: RegisterTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
